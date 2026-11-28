@@ -262,7 +262,7 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
     <div class="circle" onclick="go('halka')" style="cursor:pointer">
       <div class="top">
         <div class="ic">📚</div>
-        <div><b>Bilecik Okuma Halkası</b><p>18 üye · Cumartesi 14.00 · İl Halk Kütüphanesi</p></div>
+        <div><b class="anaHalkaAd">Bilecik Okuma Halkası</b><p>18 üye · Cumartesi 14.00 · İl Halk Kütüphanesi</p></div>
       </div>
       <div class="avs" id="avs"></div>
       <div class="prog"><i></i></div>
@@ -328,7 +328,7 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
   </div>
   </div>
   <div class="sec">
-    <h3>📍 Yakındaki halkalar</h3>
+    <h3 id="nearTitle">📍 Yakındaki halkalar</h3>
     <div id="near"></div>
   </div>
 
@@ -368,7 +368,7 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
   <div class="bar">
     <div class="r1">
       <button class="back" onclick="go('lib')" aria-label="Geri">‹</button>
-      <div class="tt"><b>Meseleler Vasıtasile Yurtdaşlık</b><small>Bilecik Okuma Halkası</small></div>
+      <div class="tt"><b>Meseleler Vasıtasile Yurtdaşlık</b><small class="anaHalkaAd">Bilecik Okuma Halkası</small></div>
       <div class="live" id="live">6 kişi bu sayfada</div>
     </div>
     <div class="layers">
@@ -573,27 +573,51 @@ function renderProfil(){
 /* ---------- Halka ---------- */
 const AGE={"Zeynep K.":22,"Mert A.":20,"Ayşe Teyze":72,"Can":16,"Elif Ö.":34,"Hüseyin Amca":78};
 const MEM=[{u:"Hüseyin Amca",p:100,w:"kitabı bitirdi"},{u:"Ayşe Teyze",p:80,w:"Talimat III'te"},{u:"Zeynep K.",p:60,w:"Talimat II'de"},{u:"Sen",p:45,w:"Talimat I'de"},{u:"Elif Ö.",p:40,w:"Talimat I'de"},{u:"Can",p:20,w:"Sayfa 1'de"},{u:"Mert A.",p:10,w:"yeni başladı"}];
-const NEAR=[
- {ic:"🏡",bg:"#fdeee4",ad:"Huzurevi Sesli Okuma",yer:"Bilecik Huzurevi · Perşembe 15.00",not:"Gençler sesli okur, büyükler anlatır",n:9},
- {ic:"💻",bg:"#e8f0fd",ad:"BŞEÜ Okuma Halkası",yer:"Üniversite Kütüphanesi · Salı 18.00",not:"Öğrenciler ve akademisyenler",n:14},
- {ic:"🏫",bg:"#eef6e4",ad:"Söğüt Lisesi Tarih Kulübü",yer:"Söğüt · Cuma 16.00",not:"Lise öğrencileri ve öğretmenleri",n:21},
- {ic:"🌾",bg:"#fbf1d3",ad:"Köy Kütüphanesi Halkası",yer:"Osmaneli · Pazar 11.00",not:"Köy halkı ve gönüllü öğretmenler",n:7}
+/* İle göre halkalar: kullanıcının seçtiği ildeki halkalar listelenir */
+const SABLON=[
+ {ic:"🏡",bg:"#fdeee4",ad:il=>`${il} Huzurevi Sesli Okuma`,yer:il=>`${il} Huzurevi · Perşembe 15.00`,not:"Gençler sesli okur, büyükler anlatır"},
+ {ic:"💻",bg:"#e8f0fd",ad:il=>`${il} Üniversite Okuma Halkası`,yer:il=>`Üniversite kütüphanesi · Salı 18.00`,not:"Öğrenciler ve akademisyenler"},
+ {ic:"🏫",bg:"#eef6e4",ad:il=>`${il} Liseler Tarih Kulübü`,yer:il=>`${il} merkez · Cuma 16.00`,not:"Lise öğrencileri ve öğretmenleri"},
+ {ic:"🏘️",bg:"#f3e8fb",ad:il=>`${il} Mahalle Okuma Halkası`,yer:il=>`Muhtarlık salonu · Çarşamba 19.00`,not:"Komşular, her yaştan"},
+ {ic:"🌾",bg:"#fbf1d3",ad:il=>`${il} Köy Kütüphaneleri Halkası`,yer:il=>`İlçe ve köy kütüphaneleri · Pazar 11.00`,not:"Köy halkı ve gönüllü öğretmenler"}
 ];
-NEAR.forEach(x=>x.on=false);
-let going=false, MYH=["Bilecik Okuma Halkası"], newH={yer:"Kütüphane",ad:""};
+// her halkaya adından hesaplanan sabit bir üye sayısı
+const sayi=t=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))%997;return 6+h%20};
+// "Ankara'daki", "İzmir'deki", "Bilecik'teki" gibi doğru eki bulur
+function ekDe(il){
+  const son=il.toLocaleLowerCase("tr");
+  const unlu=[...son].reverse().find(c=>"aeıioöuü".includes(c))||"e";
+  const kalin="aıou".includes(unlu);
+  const sert="fstkçşhp".includes(son.at(-1));
+  return "'"+(sert?"t":"d")+(kalin?"a":"e")+"ki";
+}
+function kullaniciIli(){return (PROFIL&&!PROFIL.misafir&&PROFIL.il)?PROFIL.il:""}
+function anaHalka(){return (kullaniciIli()||"Bilecik")+" Okuma Halkası"}
+function yakinHalkalar(){
+  const il=kullaniciIli();
+  const liste=il?SABLON.map(t=>[t,il]):[[SABLON[0],"Ankara"],[SABLON[1],"İstanbul"],[SABLON[2],"İzmir"],[SABLON[3],"Bilecik"]];
+  return liste.map(([t,i])=>{const ad=t.ad(i),on=MYH.includes(ad);
+    return{ic:t.ic,bg:t.bg,ad,yer:t.yer(i),not:t.not,n:sayi(ad)+(on?1:0),on}});
+}
+let going=false, MYH=[], newH={yer:"Kütüphane",ad:""};
 function joinMeet(){going=!going;renderHalka();
   if(going)toast("🗓 Cumartesi 14.00'te görüşmek üzere! Gelenler listesine eklendin.")}
-function joinNear(i){const x=NEAR[i];x.on=!x.on;x.n+=x.on?1:-1;
-  if(x.on){MYH.push(x.ad);toast(`👥 ${x.ad}'na katıldın. İlk buluşma: ${x.yer.split("· ")[1]}.`)}else MYH=MYH.filter(h=>h!==x.ad);
-  renderHalka()}
+function joinNear(i){
+  if(misafirMi())return girisGerekli("Halkaya katılmak");
+  const x=yakinHalkalar()[i];
+  if(!x.on){MYH.push(x.ad);toast(`👥 "${x.ad}" halkasına katıldın. İlk buluşma: ${x.yer.split("· ")[1]}.`)}
+  else MYH=MYH.filter(h=>h!==x.ad);
+  renderHalka();
+}
 function renderHalka(){
   const g=misafirMi();
   $("halkaUser").style.display=g?"none":"block";
   $("halkaGuest").style.display=g?"block":"none";
   $("hKick").textContent=g?"Okuma halkaları":"Halkan";
-  $("hName").textContent=g?"Halkanı bul":"Bilecik Okuma Halkası";
+  $("hName").textContent=g?"Halkanı bul":anaHalka();
   $("hSub").textContent=g?"Yakınındaki halkalara göz at; giriş yapınca katılabilir ya da kendi halkanı kurabilirsin.":"18 üye · yaşları 16–78 · Bu ayın kitabı: Meseleler Vasıtasile Yurtdaşlık";
-  $("myHalkas").innerHTML=g?"":MYH.map((h,i)=>`<button class="${i===0?"on":""}">${h}</button>`).join("");
+  document.querySelectorAll(".anaHalkaAd").forEach(e=>e.textContent=anaHalka());
+  $("myHalkas").innerHTML=g?"":[anaHalka(),...MYH].map((h,i)=>`<button class="${i===0?"on":""}">${h}</button>`).join("");
   const comers=["Hüseyin Amca","Ayşe Teyze","Zeynep K.","Elif Ö.","Can"];
   $("comers").innerHTML=comers.map(n=>`<div class="av" style="background:${U[n].c}">${ini(n)}</div>`).join("")+(going?`<div class="av" style="background:var(--me)">SEN</div>`:"")+`<span>${going?12:11} kişi geliyor</span>`;
   const b=$("joinBtn");b.classList.toggle("on",going);b.textContent=going?"✓ Geliyorsun":"Katılıyorum";
@@ -602,7 +626,8 @@ function renderHalka(){
       <div class="bd"><div class="nm">${me?"Sen":m.u} <em>${me?"":"· "+AGE[m.u]+" yaşında"} · ${m.w}</em></div>
       <div class="pbar"><i style="width:${m.p}%;background:${u.c}"></i></div></div><div class="pc">%${m.p}</div></div>`}).join("")+
     `<p class="gnote" style="margin-top:8px;font-size:12px;color:var(--muted)">+11 üye daha · en genç 16, en büyük 78 yaşında</p>`;
-  $("near").innerHTML=NEAR.map((x,i)=>`<div class="nh"><div class="ic" style="background:${x.bg}">${x.ic}</div>
+  $("nearTitle").textContent=kullaniciIli()?`📍 ${kullaniciIli()}${ekDe(kullaniciIli())} halkalar`:"📍 Örnek halkalar";
+  $("near").innerHTML=yakinHalkalar().map((x,i)=>`<div class="nh"><div class="ic" style="background:${x.bg}">${x.ic}</div>
     <div class="bd"><b>${x.ad}</b><small>${x.yer}<br>${x.not} · ${x.n} üye</small></div>
     <button class="${x.on?"on":""}" onclick="joinNear(${i})">${x.on?"✓ Üyesin":"Katıl"}</button></div>`).join("");
 }
