@@ -144,7 +144,8 @@ button{font-family:inherit;cursor:pointer}
 textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;font-family:var(--sans);font-size:14px;resize:none;height:70px;background:#fff;margin-top:4px}
 textarea:focus{outline:none;border-color:var(--me)}
 #toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-140%);transition:.3s;z-index:40;width:calc(100% - 28px);max-width:440px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.4;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-#toast.on{transform:translate(-50%,0)}
+#toast{visibility:hidden}
+#toast.on{transform:translate(-50%,0);visibility:visible}
 #toast.ata{background:var(--ata)}
 #toast .m{font-family:var(--hand);font-size:30px;line-height:1}
 .tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;background:#fffaf0;border-top:1px solid var(--line);z-index:15;padding:6px 0}
@@ -204,6 +205,11 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .gerr{color:var(--ata);font-size:13px;font-weight:600;margin-top:10px}
 .skip{display:block;width:100%;margin-top:10px;border:none;background:none;color:var(--muted);font-size:13px;font-weight:600;text-decoration:underline;padding:6px}
 .fi.bad{border-color:var(--ata)}
+.gq{display:none;font-family:var(--serif);font-style:italic;font-size:19px;line-height:1.6;text-align:center;color:var(--muted);padding:60px 34px}
+.guest{background:var(--paper2);border:1.5px dashed #cdbb95;border-radius:16px;padding:20px 16px;text-align:center}
+.guest .gi{font-size:32px}
+.guest b{display:block;font-family:var(--serif);font-size:17px;margin-top:6px}
+.guest small{display:block;font-size:13px;color:var(--muted);margin-top:6px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -237,7 +243,7 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
       <div class="fact"><b>24 cilt</b><small>altını çizdiği satırlar ve kenar notları (Anıtkabir Derneği)</small></div>
     </div>
   </div>
-
+  <div id="libUser">
   <div class="sec">
     <h3>Kaldığın yerden devam et</h3>
     <div class="cont" onclick="resume()">
@@ -265,6 +271,8 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
   </div>
 
   <p class="note">Kitap metni ve Atatürk'ün işaretleri gerçektir; Anıtkabir Derneği'nin "Atatürk'ün Okuduğu Kitaplar" (2001) arşivindeki tıpkıbasımdan aktarılmıştır. Okuma halkası, üyeler ve yorumlar demo amaçlı örnektir.</p>
+  </div>
+  <div id="libGuest" class="gq">Bir toplumun refahı, okudukça ve okuduklarını paylaştıkça çoğalır.</div>
 </section>
 
 <!-- ============ KİTAPLAR ============ -->
@@ -293,12 +301,17 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 <!-- ============ HALKA ============ -->
 <section id="halka" class="screen">
   <div class="hero" style="padding-bottom:18px">
-    <div class="kick">Halkan</div>
+  <div class="kick" id="hKick">Halkan</div>
     <div class="brand" style="font-size:24px;margin-top:2px" id="hName">Bilecik Okuma Halkası</div>
     <div class="tag" id="hSub">18 üye · yaşları 16–78 · Bu ayın kitabı: Meseleler Vasıtasile Yurtdaşlık</div>
     <div class="mine-h" id="myHalkas"></div>
   </div>
-
+  <div id="halkaGuest" class="sec">
+    <div class="guest"><div class="gi">👥</div><b>Bir halkaya katılmak için önce giriş yapın</b>
+      <small>Giriş yapınca halkanın buluşmalarını, üyelerini ve herkesin kitabın neresinde olduğunu görürsün.</small>
+      <button class="bigbtn" onclick="go('giris')">Giriş yap</button></div>
+  </div>
+  <div id="halkaUser">
   <div class="sec">
     <h3>🗓 Buluşma</h3>
     <div class="meet">
@@ -313,7 +326,7 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
     <h3>👥 Üyeler ve ilerleme</h3>
     <div id="members"></div>
   </div>
-
+  </div>
   <div class="sec">
     <h3>📍 Yakındaki halkalar</h3>
     <div id="near"></div>
@@ -346,7 +359,7 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
     <div id="pNotes"></div>
   </div>
     <div class="sec">
-    <button class="bigbtn" onclick="go('giris')">✏️ Profili düzenle</button>
+    <button class="bigbtn" id="pEdit" onclick="go('giris')">✏️ Profili düzenle</button>
   </div>
 </section>
 
@@ -482,6 +495,8 @@ function misafir(){
   localStorage.setItem("profil",JSON.stringify(PROFIL));
   go("lib");
 }
+function misafirMi(){return !!(PROFIL&&PROFIL.misafir)}
+function girisGerekli(ne){toast(`🔒 ${ne} için önce giriş yapın.`);go("giris")}
 /* ---------- Kayıt (localStorage) ---------- */
 function kaydet(){
   localStorage.setItem("yorumlar", JSON.stringify(C));
@@ -527,6 +542,8 @@ function resume(){
   p.classList.add("flash");setTimeout(()=>p.classList.remove("flash"),1700);
 }
 function renderLib(){
+  $("libUser").style.display=misafirMi()?"none":"block";
+  $("libGuest").style.display=misafirMi()?"block":"none";
   $("hello").textContent=(PROFIL&&!PROFIL.misafir)?`Merhaba ${PROFIL.ad} 👋`:"Hoş geldin 👋";
   $("lastLine").textContent="“"+txt(LAST)+"”";
   const names=["Zeynep K.","Ayşe Teyze","Can","Elif Ö.","Hüseyin Amca","Mert A."];
@@ -538,6 +555,14 @@ function renderProfil(){
   const p=PROFIL||{};
   $("pAd").textContent=p.misafir?"Misafir":`${p.ad} ${p.soyad}`;
   $("pSub").textContent=p.misafir?"Henüz giriş yapmadın":[p.il,p.meslek].filter(Boolean).join(" · ");
+  $("pEdit").style.display=p.misafir?"none":"block";
+  if(p.misafir){
+    $("pUl").textContent=0; $("pCm").textContent=0; $("pAta").textContent=0;
+    $("pNotes").innerHTML=`<div class="guest"><div class="gi">📖</div><b>Kitap okumak için önce giriş yapın</b>
+      <small>Giriş yapınca altını çizdiğin satırlar, yorumların ve Atatürk'le aynı satırların burada görünür.</small>
+      <button class="bigbtn" onclick="go('giris')">Giriş yap</button></div>`;
+    return;
+  }
   const mine=C.filter(c=>c.mine);
   $("pUl").textContent=MYUL.size;
   $("pCm").textContent=mine.length;
@@ -562,7 +587,13 @@ function joinNear(i){const x=NEAR[i];x.on=!x.on;x.n+=x.on?1:-1;
   if(x.on){MYH.push(x.ad);toast(`👥 ${x.ad}'na katıldın. İlk buluşma: ${x.yer.split("· ")[1]}.`)}else MYH=MYH.filter(h=>h!==x.ad);
   renderHalka()}
 function renderHalka(){
-  $("myHalkas").innerHTML=MYH.map((h,i)=>`<button class="${i===0?"on":""}">${h}</button>`).join("");
+  const g=misafirMi();
+  $("halkaUser").style.display=g?"none":"block";
+  $("halkaGuest").style.display=g?"block":"none";
+  $("hKick").textContent=g?"Okuma halkaları":"Halkan";
+  $("hName").textContent=g?"Halkanı bul":"Bilecik Okuma Halkası";
+  $("hSub").textContent=g?"Yakınındaki halkalara göz at; giriş yapınca katılabilir ya da kendi halkanı kurabilirsin.":"18 üye · yaşları 16–78 · Bu ayın kitabı: Meseleler Vasıtasile Yurtdaşlık";
+  $("myHalkas").innerHTML=g?"":MYH.map((h,i)=>`<button class="${i===0?"on":""}">${h}</button>`).join("");
   const comers=["Hüseyin Amca","Ayşe Teyze","Zeynep K.","Elif Ö.","Can"];
   $("comers").innerHTML=comers.map(n=>`<div class="av" style="background:${U[n].c}">${ini(n)}</div>`).join("")+(going?`<div class="av" style="background:var(--me)">SEN</div>`:"")+`<span>${going?12:11} kişi geliyor</span>`;
   const b=$("joinBtn");b.classList.toggle("on",going);b.textContent=going?"✓ Geliyorsun":"Katılıyorum";
