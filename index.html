@@ -245,21 +245,25 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
   </div>
   <div id="libUser">
   <div class="sec">
-    <h3>Kaldığın yerden devam et</h3>
+    <h3 id="contTitle">Kaldığın yerden devam et</h3>
     <div class="cont" onclick="resume()">
       <div class="cover" style="background:linear-gradient(160deg,#7a2a1e,#3e150f);width:52px;height:74px;font-size:8.5px">Meseleler<br>Vasıtasile<br>Yurtdaşlık</div>
       <div class="bd">
         <b>Meseleler Vasıtasile Yurtdaşlık</b>
         <div class="last" id="lastLine"></div>
-        <div class="prog"><i style="width:45%"></i></div>
-        <div class="progl"><span>%45 okundu</span><span>Devam et ›</span></div>
+        <div class="prog"><i id="lastBar" style="width:0%"></i></div>
+        <div class="progl"><span id="lastPct">%0 okundu</span><span id="lastGo">Başla ›</span></div>
       </div>
     </div>
   </div>
 
   <div class="sec">
     <h3>Okuma halkan</h3>
-    <div class="circle" onclick="go('halka')" style="cursor:pointer">
+      <div class="create" id="noHalka" onclick="go('halka')">
+      <div class="pl">👥</div>
+      <div><b>Henüz bir halkan yok</b><small>İlindeki okuma halkalarına göz at ya da kendi halkanı kur.</small></div>
+    </div>
+    <div class="circle" id="halkaCard onclick="go('halka')" style="cursor:pointer">
       <div class="top">
         <div class="ic">📚</div>
         <div><b class="anaHalkaAd">Bilecik Okuma Halkası</b><p>18 üye · Cumartesi 14.00 · İl Halk Kütüphanesi</p></div>
@@ -310,6 +314,10 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
     <div class="guest"><div class="gi">👥</div><b>Bir halkaya katılmak için önce giriş yapın</b>
       <small>Giriş yapınca halkanın buluşmalarını, üyelerini ve herkesin kitabın neresinde olduğunu görürsün.</small>
       <button class="bigbtn" onclick="go('giris')">Giriş yap</button></div>
+  </div>
+    <div id="halkaNone" class="sec">
+    <div class="guest"><div class="gi">🌱</div><b>Henüz bir halkaya katılmadın</b>
+    <small>Aşağıdan ilindeki bir halkaya katıl ya da kendi halkanı kur. Katıldığın halka burada görünür.</small></div>
   </div>
   <div id="halkaUser">
   <div class="sec">
@@ -445,13 +453,12 @@ let C=[
  {sid:"9-0",u:"Zeynep K.",t:"Benim listemde ilk sırada sinema değil internet olurdu :)",l:33},
  {sid:"10-1",u:"Hüseyin Amca",t:"Kırk yıl öğretmenlik yaptım. Bu soruyu sınıfta sorduğumda cevabı hep birlikte bulurduk.",l:12},
  {sid:"10-1",u:"Zeynep K.",t:"Halkamız tam olarak bu: toplulukta yaşamanın faydasını birlikte konuşmak.",l:41},
- {sid:"8-0",u:"Sen",t:"Benim listem: ekmek, çay, zeytin… Cumartesi halkada okuyacağım!",l:3,mine:true}
 ];
 C.forEach((c,i)=>{c.id=i;c.liked=false});
-const MYUL=new Set(["8-0"]);
+const MYUL=new Set();
 const L={ata:true,com:true,me:true};
 let LANG="o";
-let LAST="8-0"; // kaldığın satır
+let LAST=null; // henüz okumaya başlamadıysan
 const txt=sid=>{const[b,i]=sid.split("-").map(Number);return B[b].s[i][LANG]};
 const blk=sid=>sid.split("-")[0];
 function setLang(l,b){LANG=l;document.querySelectorAll(".lg").forEach(x=>x.classList.toggle("on",x===b));render();if($("sheet").classList.contains("on"))drawSheet()}
@@ -497,11 +504,14 @@ function misafir(){
 }
 function misafirMi(){return !!(PROFIL&&PROFIL.misafir)}
 function girisGerekli(ne){toast(`🔒 ${ne} için önce giriş yapın.`);go("giris")}
+let MYH=[], going=false; // katıldığın halkalar, buluşmaya katılım
 /* ---------- Kayıt (localStorage) ---------- */
 function kaydet(){
   localStorage.setItem("yorumlar", JSON.stringify(C));
   localStorage.setItem("cizgiler", JSON.stringify([...MYUL]));
-  localStorage.setItem("sonSatir", LAST);
+  if (LAST) localStorage.setItem("sonSatir", LAST);
+  localStorage.setItem("halkalar", JSON.stringify(MYH));
+  localStorage.setItem("bulusma", going ? "1" : "");
 }
 function yukle(){
   const y = localStorage.getItem("yorumlar");
@@ -512,6 +522,9 @@ function yukle(){
   if (s) LAST = s;
   const p = localStorage.getItem("profil");
   if (p) PROFIL = JSON.parse(p);
+  const h = localStorage.getItem("halkalar");
+  if (h) MYH = JSON.parse(h);
+  going = localStorage.getItem("bulusma") === "1";
 }
 yukle();
 /* ---------- Yardımcılar ---------- */
@@ -537,15 +550,24 @@ function tog(b){L[b.dataset.l]=!L[b.dataset.l];b.classList.toggle("on",L[b.datas
 
 function resume(){
   openBook();
+  if(!LAST)return;
   const p=$("b"+blk(LAST));
   p.scrollIntoView({behavior:"smooth"});
   p.classList.add("flash");setTimeout(()=>p.classList.remove("flash"),1700);
 }
 function renderLib(){
+  document.querySelectorAll(".anaHalkaAd").forEach(e=>e.textContent=aktifHalka()||"Bireysel okuma");
+  $("noHalka").style.display=aktifHalka()?"none":"flex";
+  $("halkaCard").style.display=aktifHalka()?"block":"none";
+  const pc=ilerleme();
+  $("contTitle").textContent=LAST?"Kaldığın yerden devam et":"Okumaya başla";
+  $("lastBar").style.width=pc+"%";
+  $("lastPct").textContent=`%${pc} okundu`;
+  $("lastGo").textContent=LAST?"Devam et ›":"Başla ›";
   $("libUser").style.display=misafirMi()?"none":"block";
   $("libGuest").style.display=misafirMi()?"block":"none";
   $("hello").textContent=(PROFIL&&!PROFIL.misafir)?`Merhaba ${PROFIL.ad} 👋`:"Hoş geldin 👋";
-  $("lastLine").textContent="“"+txt(LAST)+"”";
+  $("lastLine").textContent="“"+txt(LAST||"3-0")+"”";
   const names=["Zeynep K.","Ayşe Teyze","Can","Elif Ö.","Hüseyin Amca","Mert A."];
   $("avs").innerHTML=names.map(n=>`<div class="av" style="background:${U[n].c}">${ini(n)}</div>`).join("")+`<span>+12 üye · yaşları 16–78</span>`;
   $("ccount").textContent=C.length;
@@ -554,7 +576,7 @@ function renderLib(){
 function renderProfil(){
   const p=PROFIL||{};
   $("pAd").textContent=p.misafir?"Misafir":`${p.ad} ${p.soyad}`;
-  $("pSub").textContent=p.misafir?"Henüz giriş yapmadın":[p.il,p.meslek].filter(Boolean).join(" · ");
+  $("pSub").textContent=p.misafir?"Henüz giriş yapmadın":[p.il,p.meslek,aktifHalka()&&aktifHalka()+" üyesi"].filter(Boolean).join(" · ");
   $("pEdit").style.display=p.misafir?"none":"block";
   if(p.misafir){
     $("pUl").textContent=0; $("pCm").textContent=0; $("pAta").textContent=0;
@@ -567,7 +589,8 @@ function renderProfil(){
   $("pUl").textContent=MYUL.size;
   $("pCm").textContent=mine.length;
   $("pAta").textContent=[...MYUL].filter(sid=>ATA[sid]).length;
-  $("pNotes").innerHTML=mine.map(c=>`<div class="cc mine" onclick="openBook();openSheet('${c.sid}')"><div class="bd">${c.t}<div class="q">“${txt(c.sid)}”</div></div><div class="lk">♥ ${c.l}</div></div>`).join("");
+  $("pNotes").innerHTML=mine.length?"":`<div class="empty">Henüz notun yok. Kitabı açıp ilk satırının altını çiz ✏️</div>`;
+  $("pNotes").innerHTML+=mine.map(c=>`<div class="cc mine" onclick="openBook();openSheet('${c.sid}')"><div class="bd">${c.t}<div class="q">“${txt(c.sid)}”</div></div><div class="lk">♥ ${c.l}</div></div>`).join("");
 }
 
 /* ---------- Halka ---------- */
@@ -592,35 +615,40 @@ function ekDe(il){
   return "'"+(sert?"t":"d")+(kalin?"a":"e")+"ki";
 }
 function kullaniciIli(){return (PROFIL&&!PROFIL.misafir&&PROFIL.il)?PROFIL.il:""}
-function anaHalka(){return (kullaniciIli()||"Bilecik")+" Okuma Halkası"}
-function yakinHalkalar(){
+function aktifHalka(){return MYH[0]||""}   // katıldığın ilk halka; yoksa boş
+function ilerleme(){return LAST?Math.round((+blk(LAST)+1)/B.length*100):0}function yakinHalkalar(){
   const il=kullaniciIli();
   const liste=il?SABLON.map(t=>[t,il]):[[SABLON[0],"Ankara"],[SABLON[1],"İstanbul"],[SABLON[2],"İzmir"],[SABLON[3],"Bilecik"]];
   return liste.map(([t,i])=>{const ad=t.ad(i),on=MYH.includes(ad);
     return{ic:t.ic,bg:t.bg,ad,yer:t.yer(i),not:t.not,n:sayi(ad)+(on?1:0),on}});
 }
-let going=false, MYH=[], newH={yer:"Kütüphane",ad:""};
+let newH={yer:"Kütüphane",ad:""};
 function joinMeet(){going=!going;renderHalka();
+  kaydet();
   if(going)toast("🗓 Cumartesi 14.00'te görüşmek üzere! Gelenler listesine eklendin.")}
 function joinNear(i){
   if(misafirMi())return girisGerekli("Halkaya katılmak");
   const x=yakinHalkalar()[i];
   if(!x.on){MYH.push(x.ad);toast(`👥 "${x.ad}" halkasına katıldın. İlk buluşma: ${x.yer.split("· ")[1]}.`)}
   else MYH=MYH.filter(h=>h!==x.ad);
+  kaydet();
   renderHalka();
 }
 function renderHalka(){
-  const g=misafirMi();
-  $("halkaUser").style.display=g?"none":"block";
+  const g=misafirMi(), yok=!g&&!aktifHalka();
+  $("halkaUser").style.display=(g||yok)?"none":"block";
+  $("halkaNone").style.display=yok?"block":"none";
   $("halkaGuest").style.display=g?"block":"none";
-  $("hKick").textContent=g?"Okuma halkaları":"Halkan";
-  $("hName").textContent=g?"Halkanı bul":anaHalka();
-  $("hSub").textContent=g?"Yakınındaki halkalara göz at; giriş yapınca katılabilir ya da kendi halkanı kurabilirsin.":"18 üye · yaşları 16–78 · Bu ayın kitabı: Meseleler Vasıtasile Yurtdaşlık";
-  document.querySelectorAll(".anaHalkaAd").forEach(e=>e.textContent=anaHalka());
-  $("myHalkas").innerHTML=g?"":[anaHalka(),...MYH].map((h,i)=>`<button class="${i===0?"on":""}">${h}</button>`).join("");
+  $("hKick").textContent=(g||yok)?"Okuma halkaları":"Halkan";
+  $("hName").textContent=(g||yok)?"Halkanı bul":aktifHalka();
+  $("hSub").textContent=yok?"Henüz bir halkan yok. İlindeki halkalara katıl ya da kendi halkanı kur.":g?"Yakınındaki halkalara göz at; giriş yapınca katılabilir ya da kendi halkanı kurabilirsin.":"18 üye · yaşları 16–78 · Bu ayın kitabı: Meseleler Vasıtasile Yurtdaşlık";
+  document.querySelectorAll(".anaHalkaAd").forEach(e=>e.textContent=aktifHalka()||"Bireysel okuma");
+  $("myHalkas").innerHTML=g?"":MYH.map((h,i)=>`<button class="${i===0?"on":""}">${h}</button>`).join("");
   const comers=["Hüseyin Amca","Ayşe Teyze","Zeynep K.","Elif Ö.","Can"];
   $("comers").innerHTML=comers.map(n=>`<div class="av" style="background:${U[n].c}">${ini(n)}</div>`).join("")+(going?`<div class="av" style="background:var(--me)">SEN</div>`:"")+`<span>${going?12:11} kişi geliyor</span>`;
   const b=$("joinBtn");b.classList.toggle("on",going);b.textContent=going?"✓ Geliyorsun":"Katılıyorum";
+  const benim=MEM.find(m=>m.u==="Sen");
+  benim.p=ilerleme(); benim.w=LAST?"kitabı okuyor":"yeni katıldı";
   $("members").innerHTML=MEM.map(m=>{const u=U[m.u],me=m.u==="Sen";
     return`<div class="mem ${me?"me":""}"><div class="av" style="background:${u.c}">${me?"SEN":ini(m.u)}</div>
       <div class="bd"><div class="nm">${me?"Sen":m.u} <em>${me?"":"· "+AGE[m.u]+" yaşında"} · ${m.w}</em></div>
@@ -632,6 +660,7 @@ function renderHalka(){
     <button class="${x.on?"on":""}" onclick="joinNear(${i})">${x.on?"✓ Üyesin":"Katıl"}</button></div>`).join("");
 }
 function openCreate(){
+  if(misafirMi())return girisGerekli("Halka kurmak");
   $("sheet").innerHTML=`<div class="grab"></div>
    <div style="font-family:var(--serif);font-size:20px;font-weight:600">Kendi halkanı kur</div>
    <div class="fl">Halkanın adı</div><input class="fi" id="hAd" placeholder="Örn. Ailecek Okuyoruz" value="${newH.ad}" oninput="newH.ad=this.value">
@@ -645,7 +674,7 @@ function openCreate(){
 function createH(){
   const ad=($("hAd").value.trim()||"Yeni Halka");newH.ad="";
   const kod=Math.random().toString(36).slice(2,6);
-  MYH.push(ad);renderHalka();
+  MYH.push(ad);kaydet();renderHalka();
   $("sheet").innerHTML=`<div class="grab"></div>
    <div class="invite"><div style="font-size:30px">🎉</div><b>"${ad}" kuruldu!</b>
    <div style="font-size:13px;margin-top:4px;color:#2c5a42">Buluşma yeri: ${newH.yer} · İlk kitap: Meseleler Vasıtasile Yurtdaşlık</div>
