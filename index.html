@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cep(Hane)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Caveat:wght@600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f8f2e4;--paper2:#fffaf0;--ink:#2a2318;--muted:#7b6e58;--line:#e4d8bf;
+  --ata:#b3261e;--ata-bg:#fbe9e7;--me:#1f5fbf;--me-bg:#e8f0fd;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --serif:Lora,Georgia,"Times New Roman",serif;
+  --hand:Caveat,"Bradley Hand","Segoe Print",cursive;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#e9e1cf;color:var(--ink);font-family:var(--sans)}
+#app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--paper);position:relative;box-shadow:0 0 30px rgba(0,0,0,.08)}
+.screen{display:none;padding-bottom:90px}
+.screen.on{display:block}
+button{font-family:inherit;cursor:pointer}
+
+/* ---------- Kütüphane ---------- */
+.hero{padding:28px 22px 20px;background:linear-gradient(160deg,#2a2318,#4a3a24);color:#f8f2e4;position:relative;overflow:hidden}
+.hero:after{content:"(ö)";position:absolute;right:-6px;top:-18px;font-family:var(--hand);font-size:120px;color:rgba(179,38,30,.35);transform:rotate(-12deg)}
+.brand{font-family:var(--serif);font-size:30px;font-weight:600;letter-spacing:-.5px}
+.brand span{color:#e8a598}
+.tag{margin-top:6px;font-size:14px;opacity:.85;line-height:1.45;max-width:300px}
+.facts{display:flex;gap:10px;margin-top:18px;position:relative;z-index:1}
+.fact{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px}
+.fact b{display:block;font-size:20px;font-family:var(--serif)}
+.fact small{font-size:11px;opacity:.75;line-height:1.3;display:block;margin-top:2px}
+.sec{padding:20px 20px 0}
+.sec h3{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;font-weight:600}
+.circle{background:var(--paper2);border:1px solid var(--line);border-radius:16px;padding:14px}
+.circle .top{display:flex;align-items:center;gap:10px}
+.circle .ic{width:42px;height:42px;border-radius:12px;background:#2a2318;color:#f8f2e4;display:grid;place-items:center;font-size:20px}
+.circle b{font-size:15px}
+.circle p{font-size:12.5px;color:var(--muted);margin-top:2px}
+.avs{display:flex;margin-top:12px;align-items:center}
+.av{width:28px;height:28px;border-radius:50%;border:2px solid var(--paper2);margin-left:-6px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+.avs .av:first-child{margin-left:0}
+.avs span{font-size:12px;color:var(--muted);margin-left:8px}
+.prog{height:6px;background:#efe5cf;border-radius:4px;margin-top:12px;overflow:hidden}
+.prog i{display:block;height:100%;width:42%;background:linear-gradient(90deg,#c9772d,var(--ata));border-radius:4px}
+.progl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:5px}
+.book{display:flex;gap:14px;background:var(--paper2);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;align-items:center;width:100%;text-align:left;color:inherit}
+.cover{width:62px;height:88px;border-radius:4px 8px 8px 4px;flex-shrink:0;position:relative;box-shadow:2px 3px 8px rgba(0,0,0,.18);display:flex;align-items:flex-end;padding:6px;color:#f8f2e4;font-family:var(--serif);font-size:10px;line-height:1.15}
+.cover:before{content:"";position:absolute;left:5px;top:0;bottom:0;width:2px;background:rgba(255,255,255,.2)}
+.book .meta b{font-family:var(--serif);font-size:16px;display:block}
+.book .meta small{font-size:12px;color:var(--muted);display:block;margin-top:3px;line-height:1.4}
+.pills{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.pill{font-size:11px;padding:3px 8px;border-radius:20px;font-weight:600}
+.pill.r{background:var(--ata-bg);color:var(--ata)}
+.pill.y{background:#fdf1c7;color:#8a6a00}
+.pill.g{background:#eee6d4;color:var(--muted)}
+.book.lock{opacity:.55}
+.note{font-size:11.5px;color:var(--muted);line-height:1.5;padding:14px 20px 0}
+
+/* ---------- Okuma ---------- */
+.bar{position:sticky;top:0;z-index:5;background:rgba(248,242,228,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 14px}
+.bar .r1{display:flex;align-items:center;gap:10px}
+.back{border:none;background:none;font-size:22px;color:var(--ink);width:32px}
+.bar .tt{flex:1;min-width:0}
+.bar .tt b{font-family:var(--serif);font-size:15px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .tt small{font-size:11.5px;color:var(--muted)}
+.live{font-size:11px;color:#2e7d4f;font-weight:600;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.live:before{content:"";width:7px;height:7px;border-radius:50%;background:#2fa866;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.layers{display:flex;gap:6px;margin-top:10px}
+.ly{flex:1;border:1.5px solid var(--line);background:var(--paper2);border-radius:20px;padding:6px 4px;font-size:12px;font-weight:600;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:5px;transition:.15s}
+.ly .d{width:9px;height:9px;border-radius:50%}
+.ly.on.a{border-color:var(--ata);color:var(--ata);background:var(--ata-bg)}
+.ly.on.c{border-color:#d9a900;color:#7a5d00;background:#fdf3cc}
+.ly.on.m{border-color:var(--me);color:var(--me);background:var(--me-bg)}
+.demo{margin:12px 16px 0;font-size:11px;color:var(--muted);background:#efe6d2;border-radius:10px;padding:8px 10px;line-height:1.45}
+.page{padding:8px 22px 0 34px;position:relative}
+.pno{text-align:center;font-family:var(--serif);font-style:italic;color:var(--muted);font-size:13px;margin:16px 0 4px}
+.page p{font-family:var(--serif);font-size:17.5px;line-height:1.95;text-indent:1.4em;margin-top:14px;position:relative}
+.s{border-radius:3px;cursor:pointer;transition:background .2s;padding:1px 0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.s:active{background:rgba(0,0,0,.06)}
+.s.h1{background:rgba(255,214,64,.28)}
+.s.h2{background:rgba(255,200,40,.48)}
+.s.h3{background:rgba(255,176,0,.62)}
+.s.ata{text-decoration:underline;text-decoration-color:var(--ata);text-decoration-thickness:2px;text-underline-offset:4px}
+.s.ul{box-shadow:inset 0 -3px 0 rgba(31,95,191,.55)}
+.s.ata.ul{box-shadow:inset 0 -3px 0 rgba(31,95,191,.55)}
+.mk{font-family:var(--hand);color:var(--ata);font-size:22px;line-height:0;margin-left:2px;font-weight:600;cursor:pointer}
+.margin{position:absolute;left:-30px;font-family:var(--hand);color:var(--ata);font-size:24px;transform:rotate(-8deg)}
+.myd{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--me);margin-left:3px;vertical-align:super}
+.cc{margin:10px 0 4px;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45;display:flex;gap:10px;align-items:flex-start;cursor:pointer;border:1px solid transparent}
+.cc .who{font-weight:700;font-size:12px}
+.cc .who em{font-style:normal;font-weight:500;opacity:.7}
+.cc .lk{margin-left:auto;font-size:12px;font-weight:700;white-space:nowrap;padding-left:6px}
+.cc .bd{flex:1}
+.cc .q{font-size:11.5px;opacity:.7;margin-top:3px;font-style:italic}
+.cc.mine{background:var(--me-bg);border:1.5px dashed var(--me);color:#173f7a}
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:8px;margin-left:5px;vertical-align:1px}
+.hint{text-align:center;font-size:12px;color:var(--muted);margin:26px 20px 0}
+.top3{margin:22px 16px 0;background:var(--paper2);border:1px solid var(--line);border-radius:16px;padding:14px}
+.top3 h4{font-size:13px;margin-bottom:8px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:14px 20px 0}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{display:inline-block;width:18px;height:10px;border-radius:3px}
+
+.brk{border-left:2.5px solid var(--ata);border-radius:18px 0 0 18px;margin-left:-16px;padding-left:13px;position:relative}
+.brk:before{content:"✒";position:absolute;left:-13px;top:-14px;color:var(--ata);font-size:15px;background:var(--paper)}
+.lang{display:flex;background:#efe6d2;border-radius:10px;padding:3px;margin-top:8px}
+.lg{flex:1;border:none;background:none;border-radius:8px;padding:6px;font-size:12px;font-weight:600;color:var(--muted)}
+.lg.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.page .ttl{text-align:center;font-family:var(--serif);font-weight:600;font-size:15px;letter-spacing:1.5px;margin-top:6px;text-indent:0}
+.page .hd{text-align:center;text-indent:0;font-weight:600;margin-top:4px}
+.page .pg{font-family:"Courier New",monospace;font-style:italic;font-size:14px;color:var(--muted);text-indent:0;margin-top:22px}
+.page.o p{font-family:"Courier New",Courier,monospace;font-size:15.5px;line-height:2}
+.page.o .ttl{font-family:"Courier New",monospace}
+/* ---------- Alt panel ---------- */
+#shade{position:fixed;inset:0;background:rgba(30,22,10,.35);opacity:0;pointer-events:none;transition:.2s;z-index:20}
+#shade.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:480px;transform:translate(-50%,105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);background:var(--paper2);border-radius:20px 20px 0 0;z-index:21;max-height:84vh;overflow:auto;padding:8px 18px 24px}
+#sheet.on{transform:translate(-50%,0)}
+.grab{width:40px;height:4px;background:#d8ccb2;border-radius:3px;margin:4px auto 12px}
+.quote{font-family:var(--serif);font-size:16px;line-height:1.6;border-left:3px solid var(--line);padding-left:12px;font-style:italic}
+.atabox{margin-top:12px;background:var(--ata-bg);border:1px solid #f1c5bf;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.atabox .m{font-family:var(--hand);font-size:34px;color:var(--ata);line-height:1}
+.atabox b{font-size:13.5px;color:var(--ata)}
+.atabox small{display:block;font-size:11.5px;color:#8a4a44;margin-top:2px;line-height:1.4}
+.acts{display:flex;gap:8px;margin-top:14px}
+.btn{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.btn.on{border-color:var(--me);background:var(--me-bg);color:var(--me)}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sh{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:18px 0 8px}
+.cm{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #f0e8d6}
+.cm .av{margin:0;flex-shrink:0;width:32px;height:32px;border:none}
+.cm .bd{flex:1;font-size:14px;line-height:1.45}
+.cm .nm{font-size:12.5px;font-weight:700}
+.cm .nm em{font-style:normal;font-weight:500;color:var(--muted)}
+.cm.mine{background:var(--me-bg);border:1.5px dashed var(--me);border-radius:12px;padding:10px;margin:6px 0}
+.cm.mine .nm{color:var(--me)}
+.like{border:none;background:none;font-size:13px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;min-width:36px}
+.like .h{font-size:18px;line-height:1}
+.like.on{color:#d6336c}
+.empty{font-size:13px;color:var(--muted);padding:8px 0}
+textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;font-family:var(--sans);font-size:14px;resize:none;height:70px;background:#fff;margin-top:4px}
+textarea:focus{outline:none;border-color:var(--me)}
+#toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-140%);transition:.3s;z-index:40;width:calc(100% - 28px);max-width:440px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.4;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#toast.on{transform:translate(-50%,0)}
+#toast.ata{background:var(--ata)}
+#toast .m{font-family:var(--hand);font-size:30px;line-height:1}
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;background:#fffaf0;border-top:1px solid var(--line);z-index:15;padding:6px 0}
+.tabs button{flex:1;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted)}
+.tabs button span{font-size:20px;opacity:.5}
+.tabs button.on{color:var(--ink)}
+.tabs button.on span{opacity:1}
+.stats{display:flex;gap:8px}
+.stats div{flex:1;background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:12px 6px;text-align:center}
+.stats b{display:block;font-family:var(--serif);font-size:24px}
+.stats small{font-size:11px;color:var(--muted)}
+.kick{font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;opacity:.7;position:relative;z-index:1}
+.mine-h{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;position:relative;z-index:1}
+.mine-h button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#f8f2e4;border-radius:20px;padding:5px 11px;font-size:12px;font-weight:600}
+.mine-h button.on{background:#f8f2e4;color:var(--ink)}
+.meet{display:flex;gap:12px;background:var(--paper2);border:1px solid var(--line);border-radius:16px;padding:12px}
+.when{width:58px;border-radius:12px;background:var(--ata);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 0;flex-shrink:0}
+.when b{font-size:10.5px;letter-spacing:1px}.when span{font-family:var(--serif);font-size:24px;font-weight:600;line-height:1.1}.when small{font-size:9.5px;letter-spacing:1px}
+.meet .bd{flex:1;min-width:0}.meet .bd b{font-size:14.5px;display:block}.meet .bd small{font-size:12px;color:var(--muted);display:block;margin-top:2px;line-height:1.4}
+.meet .avs{margin-top:8px}.meet .av{width:24px;height:24px;font-size:9.5px}
+.bigbtn{width:100%;margin-top:10px;border:none;background:var(--ink);color:#fff;border-radius:12px;padding:12px;font-size:14px;font-weight:700}
+.bigbtn.on{background:#2fa866}
+.mem{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #efe6d2}
+.mem .av{margin:0;border:none;width:34px;height:34px;flex-shrink:0}
+.mem .bd{flex:1;min-width:0}
+.mem .nm{font-size:13.5px;font-weight:700}.mem .nm em{font-style:normal;font-weight:500;color:var(--muted);font-size:12px}
+.mem .pbar{height:6px;background:#efe5cf;border-radius:4px;margin-top:5px;overflow:hidden}
+.mem .pbar i{display:block;height:100%;border-radius:4px}
+.mem .pc{font-size:12px;font-weight:700;color:var(--muted);width:38px;text-align:right}
+.mem.me .nm{color:var(--me)}
+.nh{display:flex;gap:12px;align-items:center;background:var(--paper2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.nh .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex-shrink:0}
+.nh .bd{flex:1;min-width:0}.nh b{font-size:14px;display:block}.nh small{font-size:12px;color:var(--muted);display:block;margin-top:2px;line-height:1.35}
+.nh button{border:1.5px solid var(--ink);background:none;border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap}
+.nh button.on{border-color:#2fa866;background:#2fa866;color:#fff}
+.create{display:flex;gap:12px;align-items:center;border:2px dashed #cdbb95;border-radius:16px;padding:14px;cursor:pointer;background:#fbf5e8}
+.create .pl{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:24px;flex-shrink:0}
+.create b{font-size:15px}.create small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+.fl{font-size:12px;font-weight:700;color:var(--muted);margin:14px 0 6px}
+.fi{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px;font-size:14px;font-family:var(--sans);background:#fff}
+.fi:focus{outline:none;border-color:var(--me)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:7px 12px;font-size:13px;font-weight:600;color:var(--muted)}
+.chip.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.invite{margin-top:14px;background:#e9f7ef;border:1.5px solid #2fa866;border-radius:14px;padding:14px;text-align:center}
+.invite b{font-size:15px;color:#1d7046}.invite .lnk{font-family:"Courier New",monospace;font-size:15px;margin:10px 0;background:#fff;border-radius:10px;padding:10px;border:1px solid #cfe9da}
+.cont{display:flex;gap:14px;align-items:center;background:var(--paper2);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer}
+.cont .bd{flex:1;min-width:0}
+.cont b{font-family:var(--serif);font-size:15px;display:block}
+.cont .last{font-family:var(--serif);font-style:italic;font-size:13px;color:var(--muted);margin-top:4px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cont .prog{margin-top:10px}
+.cont .progl span:last-child{color:var(--ink);font-weight:700}
+.page p{scroll-margin-top:150px}
+.page p.flash{animation:flash 1.6s ease}
+@keyframes flash{0%,40%{background:rgba(31,95,191,.14)}100%{background:transparent}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ============ KÜTÜPHANE ============ -->
+<section id="lib" class="screen on">
+  <div class="hero">
+    <div class="brand">Cep<span>(Hane)</span></div>
+    <div class="facts">
+      <div class="fact"><b>3.997</b><small>kitabı okuduğu tespit edildi</small></div>
+      <div class="fact"><b>24 cilt</b><small>altını çizdiği satırlar ve kenar notları (Anıtkabir Derneği)</small></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h3>Kaldığın yerden devam et</h3>
+    <div class="cont" onclick="resume()">
+      <div class="cover" style="background:linear-gradient(160deg,#7a2a1e,#3e150f);width:52px;height:74px;font-size:8.5px">Meseleler<br>Vasıtasile<br>Yurtdaşlık</div>
+      <div class="bd">
+        <b>Meseleler Vasıtasile Yurtdaşlık</b>
+        <div class="last" id="lastLine"></div>
+        <div class="prog"><i style="width:45%"></i></div>
+        <div class="progl"><span>%45 okundu</span><span>Devam et ›</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h3>Okuma halkan</h3>
+    <div class="circle" onclick="go('halka')" style="cursor:pointer">
+      <div class="top">
+        <div class="ic">📚</div>
+        <div><b>Bilecik Okuma Halkası</b><p>18 üye · Cumartesi 14.00 · İl Halk Kütüphanesi</p></div>
+      </div>
+      <div class="avs" id="avs"></div>
+      <div class="prog"><i></i></div>
+      <div class="progl"><span>Bu ayın kitabı: %42 okundu</span><span>Halkaya git ›</span></div>
+    </div>
+  </div>
+
+  <p class="note">Kitap metni ve Atatürk'ün işaretleri gerçektir; Anıtkabir Derneği'nin "Atatürk'ün Okuduğu Kitaplar" (2001) arşivindeki tıpkıbasımdan aktarılmıştır. Okuma halkası, üyeler ve yorumlar demo amaçlı örnektir.</p>
+</section>
+
+<!-- ============ KİTAPLAR ============ -->
+<section id="kitaplar" class="screen">
+  <div class="sec">
+    <h3>Kitaplık</h3>
+    <button class="book" onclick="openBook()">
+      <div class="cover" style="background:linear-gradient(160deg,#7a2a1e,#3e150f)">Meseleler<br>Vasıtasile<br>Yurtdaşlık</div>
+      <div class="meta">
+        <b>Meseleler Vasıtasile Yurtdaşlık</b>
+        <small>Yurttaşlık ders kitabı · daktilo metin · halkanın bu ayki kitabı</small>
+        <div class="pills"><span class="pill r">✒ 3 Ata işareti</span><span class="pill y">💬 <span id="ccount">0</span> yorum</span></div>
+      </div>
+    </button>
+    <div class="book lock">
+      <div class="cover" style="background:linear-gradient(160deg,#41566b,#1f2b38)">Tarih</div>
+      <div class="meta"><b>Tarih kitapları</b><small>Arşivden aktarılacak</small><div class="pills"><span class="pill g">Yakında</span></div></div>
+    </div>
+    <div class="book lock">
+      <div class="cover" style="background:linear-gradient(160deg,#5a6b3a,#2c3620)">Edebiyat</div>
+      <div class="meta"><b>Edebiyat ve dil</b><small>Arşivden aktarılacak</small><div class="pills"><span class="pill g">Yakında</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HALKA ============ -->
+<section id="halka" class="screen">
+  <div class="hero" style="padding-bottom:18px">
+    <div class="kick">Halkan</div>
+    <div class="brand" style="font-size:24px;margin-top:2px" id="hName">Bilecik Okuma Halkası</div>
+    <div class="tag" id="hSub">18 üye · yaşları 16–78 · Bu ayın kitabı: Meseleler Vasıtasile Yurtdaşlık</div>
+    <div class="mine-h" id="myHalkas"></div>
+  </div>
+
+  <div class="sec">
+    <h3>🗓 Buluşma</h3>
+    <div class="meet">
+      <div class="when"><b>CMT</b><span>30</span><small>KASIM</small></div>
+      <div class="bd"><b>14.00 · İl Halk Kütüphanesi</b><small>Okuma salonu · Gündem: "Başkalarına dayanmaklığımız"</small>
+        <div class="avs" id="comers"></div></div>
+    </div>
+    <button class="bigbtn" id="joinBtn" onclick="joinMeet()">Katılıyorum</button>
+  </div>
+
+  <div class="sec">
+    <h3>👥 Üyeler ve ilerleme</h3>
+    <div id="members"></div>
+  </div>
+
+  <div class="sec">
+    <h3>📍 Yakındaki halkalar</h3>
+    <div id="near"></div>
+  </div>
+
+  <div class="sec">
+    <div class="create" onclick="openCreate()">
+      <div class="pl">＋</div>
+      <div><b>Kendi halkanı kur</b><small>Ailen, sınıfın ya da mahallenle birlikte oku. Davet linkini paylaş, ayda bir buluşun.</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROFİL ============ -->
+<section id="profil" class="screen">
+  <div class="hero">
+    <div class="brand" style="font-size:24px">Eda</div>
+    <div class="tag">Bilecik Okuma Halkası üyesi</div>
+  </div>
+  <div class="sec">
+    <h3>Okuma özetin</h3>
+    <div class="stats">
+      <div><b id="pUl">0</b><small>altını çizdiğin satır</small></div>
+      <div><b id="pCm">0</b><small>yorumun</small></div>
+      <div><b id="pAta">0</b><small>Atatürk'le aynı satır</small></div>
+    </div>
+  </div>
+  <div class="sec">
+    <h3>Notların</h3>
+    <div id="pNotes"></div>
+  </div>
+</section>
+
+<!-- ============ OKUMA ============ -->
+<section id="read" class="screen">
+  <div class="bar">
+    <div class="r1">
+      <button class="back" onclick="go('lib')" aria-label="Geri">‹</button>
+      <div class="tt"><b>Meseleler Vasıtasile Yurtdaşlık</b><small>Bilecik Okuma Halkası</small></div>
+      <div class="live" id="live">6 kişi bu sayfada</div>
+    </div>
+    <div class="layers">
+      <button class="ly a on" data-l="ata" onclick="tog(this)"><span class="d" style="background:var(--ata)"></span>Ata'nın</button>
+      <button class="ly c on" data-l="com" onclick="tog(this)"><span class="d" style="background:#f0b400"></span>Topluluk</button>
+      <button class="ly m on" data-l="me" onclick="tog(this)"><span class="d" style="background:var(--me)"></span>Benim</button>
+    </div>
+    <div class="lang"><button class="lg on" onclick="setLang('o',this)">Orijinal metin</button><button class="lg" onclick="setLang('m',this)">Günümüz Türkçesi</button></div>
+  </div>
+  <div class="demo">📜 <b>Gerçek sayfa.</b> Metin ve Atatürk'ün altını çizdiği satırlar arşivden aktarıldı. Kaynak: <span id="src"></span>. Halka üyeleri ve yorumlar demo amaçlıdır.</div>
+  <div class="legend">
+    <span><i style="border-bottom:2px solid var(--ata);height:8px;border-radius:0"></i>Atatürk'ün çizdiği</span>
+    <span><i style="background:rgba(255,176,0,.62)"></i>Çok beğenilen</span>
+    <span><i style="box-shadow:inset 0 -3px 0 rgba(31,95,191,.55)"></i>Senin çizdiğin</span>
+  </div>
+  
+  <div class="page" id="page"></div>
+  <div class="top3" id="top3"></div>
+  <p class="hint">Bir cümleye dokun: Ata'nın notunu gör, altını çiz, yorum yaz.</p>
+</section>
+</div>
+
+<nav class="tabs">
+  <button data-t="lib" class="on" onclick="go('lib')"><span>🏠</span>Ana Sayfa</button>
+  <button data-t="kitaplar" onclick="go('kitaplar')"><span>📖</span>Kitaplar</button>
+  <button data-t="halka" onclick="go('halka')"><span>👥</span>Halka</button>
+  <button data-t="profil" onclick="go('profil')"><span>👤</span>Profil</button>
+</nav>
+
+<div id="shade" onclick="closeSheet()"></div>
+<div id="sheet"></div>
+<div id="toast"></div>
+
+<script>
+/* ---------- Veri ----------
+   Metin ve Atatürk'ün işaretleri: Atatürk'ün Okuduğu Kitaplar, Anıtkabir Derneği Yay. (2001),
+   "Meseleler Vasıtasile Yurtdaşlık (I)", Sayfa 1 ve 3 tıpkıbasımı.
+   o = orijinal yazım, m = günümüz Türkçesi (uygulama ekibinin sadeleştirmesi) */
+const SRC="Atatürk'ün Okuduğu Kitaplar, Anıtkabir Derneği Yay., 2001 · Meseleler Vasıtasile Yurtdaşlık (I), s. 1 ve 3";
+const B=[
+ {k:"pg",o:"Sayfa : 1",m:"Sayfa 1"},
+ {k:"ttl",o:"MESELELER VASITASİLE YURTDAŞLIK",m:"PROBLEMLERLE YURTTAŞLIK"},
+ {k:"hd",s:[{o:"Birinci bahis",m:"Birinci bölüm"}],nosel:true},
+ {k:"hd",s:[{o:"Başkalarına dayanmaklığımız.",m:"Başkalarına dayanmamız."}]},
+ {k:"p",s:[{o:"Başkaları üzerine dayanma misali:",m:"Başkalarına dayanmaya bir örnek:"},
+   {o:"Bir şehirde başkalarına, köyde olduğundan ziyade, dayanırız.",m:"Şehirde başkalarına, köyde olduğundan daha çok dayanırız."},
+   {o:"Bu hal, yazı geçirmek için bir köyden oldukça büyük Amerikan şehirlerinden birinde bir apartmanda oturan halasının yanına giden bir kızın yazdığı bir mektuptaki fıkralarda çok eyi gösterilmiştir.",m:"Bu durum, yazı geçirmek için köyünden kalkıp büyük bir Amerikan şehrinde apartmanda oturan halasının yanına giden bir kızın mektubundaki satırlarda çok iyi anlatılmıştır."}]},
+ {k:"pg",o:"Sayfa : 3",m:"Sayfa 3"},
+ {k:"p",s:[{o:"Mesele (1) 1.- Maksat.- Başkalarına dayandığımızı göstermek.",m:"Problem 1 · Amaç: Başkalarına dayandığımızı göstermek."}]},
+ {k:"p",s:[{o:"Başlangıç.- Üç arkadaşınızla beraber Avusturalya yakınında sakin olmayan bir adaya yanınıza bir balta, bir kilo buğday, bir batman patates verilerek gönderildiğinizi tasavvur ediniz.",m:"Giriş: Üç arkadaşınızla birlikte, Avustralya yakınlarında kimsenin yaşamadığı bir adaya, yanınızda yalnızca bir balta, bir kilo buğday ve bir batman (eski bir ağırlık ölçüsü) patatesle gönderildiğinizi düşünün."},
+   {o:"Bu adada pek çok avlanacak vahşi hayvanlar olduğunu fakat buna mukabil hiç ehli hayvan olmadığını ve yenebilecek sıcak memleket yemişleri bulunduğunu farzediniz.",m:"Adada avlanacak çok sayıda yabani hayvan olduğunu ama hiç evcil hayvan bulunmadığını, yenebilecek tropik meyveler olduğunu varsayın."}]},
+ {k:"p",s:[{o:"Talimat I.- Defterinize (1) buğday, (2) domates ve saire gibi malik olamıyacağınız 20 nev'i gıdanın listesini yapınız.",m:"Görev 1: Defterinize, adada sahip olamayacağınız 20 çeşit yiyeceğin (buğday, domates vb.) listesini yapın."}]},
+ {k:"p",s:[{o:"Talimat II.- Şimdi zevkini duyduğunuz fakat orada duyamıyacağınız (1) sinema, (2), (3), (4), ve saire gibi hazlarınızdan 10 tanesinden bir liste yapınız.",m:"Görev 2: Bugün tadını çıkardığınız ama adada bulamayacağınız 10 keyfin (sinema vb.) listesini yapın."}]},
+ {k:"p",s:[{o:"Talimat III.- (1) Hükümet tarafından eyi organize edilmiş",m:"Görev 3: (1) Devlet tarafından iyi düzenlenmiş"},
+   {o:"communitede yaşamanın faidelerinin bir kısmından bir liste yapınız ve sınıfta münakaşa etmek üzere hazırlanınız.",m:"bir toplulukta yaşamanın faydalarından bazılarını listeleyin ve sınıfta tartışmaya hazırlanın."}]}
+];
+const ATA={"3-0":{m:null,c:143},"10-1":{m:null,c:198}};
+const BR=[6,10]; // Atatürk'ün kenar çizgisiyle işaretlediği bölüm (blok 6–10)
+const inBR=sid=>{const b=+blk(sid);return b>=BR[0]&&b<=BR[1]};
+const U={
+ "Zeynep K.":{c:"#e0a800",s:"öğretmen adayı"},
+ "Mert A.":{c:"#2fa866",s:"üniversite"},
+ "Ayşe Teyze":{c:"#d9622b",s:"72 yaşında"},
+ "Can":{c:"#9b51e0",s:"lise"},
+ "Elif Ö.":{c:"#e0457b",s:"mühendis"},
+ "Hüseyin Amca":{c:"#2d9cdb",s:"emekli öğretmen"},
+ "Sen":{c:"#1f5fbf",s:""}
+};
+let C=[
+ {sid:"3-0",u:"Ayşe Teyze",t:"Köyde herkes birbirine dayanırdı; şimdi apartmanda komşumuzun adını bilmiyoruz. Bu başlık bugün daha da önemli.",l:96},
+ {sid:"3-0",u:"Mert A.",t:"Yaklaşık yüz yıl önce yazılmış ama tam bugünün konusu.",l:21},
+ {sid:"4-1",u:"Can",t:"Şehirde başkalarına daha çok dayanıyoruz ama onları daha az tanıyoruz. İlginç bir çelişki.",l:44},
+ {sid:"7-0",u:"Elif Ö.",t:"Ders kitabında ıssız ada senaryosu! O yıllarda bile etkinlikle öğretim varmış.",l:58},
+ {sid:"9-0",u:"Zeynep K.",t:"Benim listemde ilk sırada sinema değil internet olurdu :)",l:33},
+ {sid:"10-1",u:"Hüseyin Amca",t:"Kırk yıl öğretmenlik yaptım. Bu soruyu sınıfta sorduğumda cevabı hep birlikte bulurduk.",l:12},
+ {sid:"10-1",u:"Zeynep K.",t:"Halkamız tam olarak bu: toplulukta yaşamanın faydasını birlikte konuşmak.",l:41},
+ {sid:"8-0",u:"Sen",t:"Benim listem: ekmek, çay, zeytin… Cumartesi halkada okuyacağım!",l:3,mine:true}
+];
+C.forEach((c,i)=>{c.id=i;c.liked=false});
+const MYUL=new Set(["8-0"]);
+const L={ata:true,com:true,me:true};
+let LANG="o";
+let LAST="8-0"; // kaldığın satır
+const txt=sid=>{const[b,i]=sid.split("-").map(Number);return B[b].s[i][LANG]};
+const blk=sid=>sid.split("-")[0];
+function setLang(l,b){LANG=l;document.querySelectorAll(".lg").forEach(x=>x.classList.toggle("on",x===b));render();if($("sheet").classList.contains("on"))drawSheet()}
+/* ---------- Kayıt (localStorage) ---------- */
+function kaydet(){
+  localStorage.setItem("yorumlar", JSON.stringify(C));
+  localStorage.setItem("cizgiler", JSON.stringify([...MYUL]));
+  localStorage.setItem("sonSatir", LAST);
+}
+function yukle(){
+  const y = localStorage.getItem("yorumlar");
+  if (y) C = JSON.parse(y);
+  const c = localStorage.getItem("cizgiler");
+  if (c) { MYUL.clear(); JSON.parse(c).forEach(sid => MYUL.add(sid)); }
+  const s = localStorage.getItem("sonSatir");
+  if (s) LAST = s;
+}
+yukle();
+/* ---------- Yardımcılar ---------- */
+const $=id=>document.getElementById(id);
+const ini=n=>n.split(" ").map(w=>w[0]).join("").slice(0,2);
+const tint=(hex,a)=>{const n=parseInt(hex.slice(1),16);return`rgba(${n>>16},${(n>>8)&255},${n&255},${a})`};
+const likesOf=sid=>C.filter(c=>c.sid===sid&&!c.mine).reduce((a,c)=>a+c.l,0);
+const heat=l=>l>=80?3:l>=40?2:l>0?1:0;
+
+function go(id){
+  closeSheet();
+  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===id));
+  window.scrollTo(0,0);
+  if(id==="lib")renderLib();
+  if(id==="profil")renderProfil();
+  if(id==="halka")renderHalka();
+}
+function openBook(){go("read");render()}
+function tog(b){L[b.dataset.l]=!L[b.dataset.l];b.classList.toggle("on",L[b.dataset.l]);render()}
+
+function resume(){
+  openBook();
+  const p=$("b"+blk(LAST));
+  p.scrollIntoView({behavior:"smooth"});
+  p.classList.add("flash");setTimeout(()=>p.classList.remove("flash"),1700);
+}
+function renderLib(){
+  $("lastLine").textContent="“"+txt(LAST)+"”";
+  const names=["Zeynep K.","Ayşe Teyze","Can","Elif Ö.","Hüseyin Amca","Mert A."];
+  $("avs").innerHTML=names.map(n=>`<div class="av" style="background:${U[n].c}">${ini(n)}</div>`).join("")+`<span>+12 üye · yaşları 16–78</span>`;
+  $("ccount").textContent=C.length;
+}
+
+function renderProfil(){
+  const mine=C.filter(c=>c.mine);
+  $("pUl").textContent=MYUL.size;
+  $("pCm").textContent=mine.length;
+  $("pAta").textContent=[...MYUL].filter(sid=>ATA[sid]).length;
+  $("pNotes").innerHTML=mine.map(c=>`<div class="cc mine" onclick="openBook();openSheet('${c.sid}')"><div class="bd">${c.t}<div class="q">“${txt(c.sid)}”</div></div><div class="lk">♥ ${c.l}</div></div>`).join("");
+}
+
+/* ---------- Halka ---------- */
+const AGE={"Zeynep K.":22,"Mert A.":20,"Ayşe Teyze":72,"Can":16,"Elif Ö.":34,"Hüseyin Amca":78};
+const MEM=[{u:"Hüseyin Amca",p:100,w:"kitabı bitirdi"},{u:"Ayşe Teyze",p:80,w:"Talimat III'te"},{u:"Zeynep K.",p:60,w:"Talimat II'de"},{u:"Sen",p:45,w:"Talimat I'de"},{u:"Elif Ö.",p:40,w:"Talimat I'de"},{u:"Can",p:20,w:"Sayfa 1'de"},{u:"Mert A.",p:10,w:"yeni başladı"}];
+const NEAR=[
+ {ic:"🏡",bg:"#fdeee4",ad:"Huzurevi Sesli Okuma",yer:"Bilecik Huzurevi · Perşembe 15.00",not:"Gençler sesli okur, büyükler anlatır",n:9},
+ {ic:"💻",bg:"#e8f0fd",ad:"BŞEÜ Okuma Halkası",yer:"Üniversite Kütüphanesi · Salı 18.00",not:"Öğrenciler ve akademisyenler",n:14},
+ {ic:"🏫",bg:"#eef6e4",ad:"Söğüt Lisesi Tarih Kulübü",yer:"Söğüt · Cuma 16.00",not:"Lise öğrencileri ve öğretmenleri",n:21},
+ {ic:"🌾",bg:"#fbf1d3",ad:"Köy Kütüphanesi Halkası",yer:"Osmaneli · Pazar 11.00",not:"Köy halkı ve gönüllü öğretmenler",n:7}
+];
+NEAR.forEach(x=>x.on=false);
+let going=false, MYH=["Bilecik Okuma Halkası"], newH={yer:"Kütüphane",ad:""};
+function joinMeet(){going=!going;renderHalka();
+  if(going)toast("🗓 Cumartesi 14.00'te görüşmek üzere! Gelenler listesine eklendin.")}
+function joinNear(i){const x=NEAR[i];x.on=!x.on;x.n+=x.on?1:-1;
+  if(x.on){MYH.push(x.ad);toast(`👥 ${x.ad}'na katıldın. İlk buluşma: ${x.yer.split("· ")[1]}.`)}else MYH=MYH.filter(h=>h!==x.ad);
+  renderHalka()}
+function renderHalka(){
+  $("myHalkas").innerHTML=MYH.map((h,i)=>`<button class="${i===0?"on":""}">${h}</button>`).join("");
+  const comers=["Hüseyin Amca","Ayşe Teyze","Zeynep K.","Elif Ö.","Can"];
+  $("comers").innerHTML=comers.map(n=>`<div class="av" style="background:${U[n].c}">${ini(n)}</div>`).join("")+(going?`<div class="av" style="background:var(--me)">SEN</div>`:"")+`<span>${going?12:11} kişi geliyor</span>`;
+  const b=$("joinBtn");b.classList.toggle("on",going);b.textContent=going?"✓ Geliyorsun":"Katılıyorum";
+  $("members").innerHTML=MEM.map(m=>{const u=U[m.u],me=m.u==="Sen";
+    return`<div class="mem ${me?"me":""}"><div class="av" style="background:${u.c}">${me?"SEN":ini(m.u)}</div>
+      <div class="bd"><div class="nm">${me?"Sen":m.u} <em>${me?"":"· "+AGE[m.u]+" yaşında"} · ${m.w}</em></div>
+      <div class="pbar"><i style="width:${m.p}%;background:${u.c}"></i></div></div><div class="pc">%${m.p}</div></div>`}).join("")+
+    `<p class="gnote" style="margin-top:8px;font-size:12px;color:var(--muted)">+11 üye daha · en genç 16, en büyük 78 yaşında</p>`;
+  $("near").innerHTML=NEAR.map((x,i)=>`<div class="nh"><div class="ic" style="background:${x.bg}">${x.ic}</div>
+    <div class="bd"><b>${x.ad}</b><small>${x.yer}<br>${x.not} · ${x.n} üye</small></div>
+    <button class="${x.on?"on":""}" onclick="joinNear(${i})">${x.on?"✓ Üyesin":"Katıl"}</button></div>`).join("");
+}
+function openCreate(){
+  $("sheet").innerHTML=`<div class="grab"></div>
+   <div style="font-family:var(--serif);font-size:20px;font-weight:600">Kendi halkanı kur</div>
+   <div class="fl">Halkanın adı</div><input class="fi" id="hAd" placeholder="Örn. Ailecek Okuyoruz" value="${newH.ad}" oninput="newH.ad=this.value">
+   <div class="fl">Nerede buluşacaksınız?</div>
+   <div class="chips">${["Kütüphane","Okul","Ev","Kahve","Huzurevi","Online"].map(y=>`<button class="chip ${newH.yer===y?"on":""}" onclick="newH.yer='${y}';openCreate()">${y}</button>`).join("")}</div>
+   <div class="fl">İlk kitap</div>
+   <div class="chips"><button class="chip on">Meseleler Vasıtasile Yurtdaşlık</button></div>
+   <div class="acts" style="margin-top:18px"><button class="btn pri" onclick="createH()">Halkayı kur</button></div>`;
+  $("sheet").classList.add("on");$("shade").classList.add("on");
+}
+function createH(){
+  const ad=($("hAd").value.trim()||"Yeni Halka");newH.ad="";
+  const kod=Math.random().toString(36).slice(2,6);
+  MYH.push(ad);renderHalka();
+  $("sheet").innerHTML=`<div class="grab"></div>
+   <div class="invite"><div style="font-size:30px">🎉</div><b>"${ad}" kuruldu!</b>
+   <div style="font-size:13px;margin-top:4px;color:#2c5a42">Buluşma yeri: ${newH.yer} · İlk kitap: Meseleler Vasıtasile Yurtdaşlık</div>
+   <div class="lnk">cephane.app/h/${kod}</div>
+   <button class="btn pri" style="width:100%" onclick="toast('🔗 Davet linki kopyalandı. WhatsApp\'ta paylaşabilirsin.');closeSheet()">Davet linkini kopyala</button></div>`;
+  toast(`👥 "${ad}" halkasını kurdun. Şimdi davet et!`);
+}
+
+/* ---------- Sayfa ---------- */
+function render(){
+  let h="";
+  B.forEach((bk,bi)=>{
+    if(bi===BR[0])h+=`<div class="${L.ata?"brk":""}">`;
+    if(bk.k==="pg"){h+=`<p class="pg">${bk[LANG]}</p>`;return}
+    if(bk.k==="ttl"){h+=`<p class="ttl">${bk[LANG]}</p>`;return}
+    h+=`<p id="b${bi}" class="${bk.k==="hd"?"hd":""}">`;
+    bk.s.forEach((se,si)=>{
+      const sid=bi+"-"+si,a=ATA[sid],cls=["s"];
+      if(bk.nosel){h+=se[LANG]+" ";return}
+      if(L.com){const hv=heat(likesOf(sid));if(hv)cls.push("h"+hv)}
+      if(L.ata&&a)cls.push("ata");
+      if(L.me&&MYUL.has(sid))cls.push("ul");
+      const mine=L.me&&C.some(c=>c.sid===sid&&c.mine);
+      h+=`<span class="${cls.join(" ")}" onclick="openSheet('${sid}')">${se[LANG]}</span>`;
+      if(L.ata&&a&&a.m)h+=`<span class="mk" onclick="openSheet('${sid}')">(${a.m})</span>`;
+      if(mine)h+=`<span class="myd" title="Senin notun"></span>`;
+      h+=" ";
+    });
+    h+="</p>";
+    if(L.com){
+      const top=C.filter(c=>blk(c.sid)==bi&&!c.mine).sort((x,y)=>y.l-x.l)[0];
+      if(top){const u=U[top.u];
+        h+=`<div class="cc" style="background:${tint(u.c,.13)};border-color:${tint(u.c,.35)}" onclick="openSheet('${top.sid}')">
+          <div class="av" style="background:${u.c};width:26px;height:26px;margin:0;border:none">${ini(top.u)}</div>
+          <div class="bd"><div class="who" style="color:${u.c}">${top.u} <em>· ${u.s}</em></div>${top.t}</div>
+          <div class="lk" style="color:${u.c}">♥ ${top.l}</div></div>`;}
+    }
+    if(L.me){
+      C.filter(c=>blk(c.sid)==bi&&c.mine).forEach(c=>{
+        h+=`<div class="cc mine" onclick="openSheet('${c.sid}')"><div class="bd"><div class="who">Senin notun<span class="badge" style="background:var(--me);color:#fff">SEN</span></div>${c.t}<div class="q">“${txt(c.sid)}”</div></div><div class="lk">♥ ${c.l}</div></div>`;
+      });
+    }
+    if(bi===BR[1])h+=`</div>`;
+  });
+  $("page").innerHTML=h;
+  $("page").classList.toggle("o",LANG==="o");
+  $("src").textContent=SRC;
+  const best=C.filter(c=>!c.mine).sort((x,y)=>y.l-x.l).slice(0,3);
+  $("top3").innerHTML=`<h4>🏆 Bu sayfada en çok beğenilenler</h4>`+best.map((c,i)=>{const u=U[c.u];return`<div class="cc" style="background:${tint(u.c,.13)};margin:6px 0" onclick="openSheet('${c.sid}')"><b style="color:${u.c}">${i+1}</b><div class="bd"><div class="who" style="color:${u.c}">${c.u}</div>${c.t}</div><div class="lk" style="color:${u.c}">♥ ${c.l}</div></div>`}).join("");
+  $("top3").style.display=L.com?"block":"none";
+}
+
+/* ---------- Alt panel ---------- */
+let cur=null;
+function openSheet(sid){cur=sid;LAST=sid;kaydet();drawSheet();$("sheet").classList.add("on");$("shade").classList.add("on")}
+function closeSheet(){$("sheet").classList.remove("on");$("shade").classList.remove("on")}
+function drawSheet(){
+  const sid=cur,a=ATA[sid],tx=txt(sid);
+  const list=C.filter(c=>c.sid===sid).sort((x,y)=>(y.mine-x.mine)||(y.l-x.l));
+  const ul=MYUL.has(sid);
+  let h=`<div class="grab"></div><div class="quote">“${tx}”</div>`;
+  if(!a&&inBR(sid))h+=`<div class="atabox"><div class="m">┃</div><div><b>Atatürk bu bölümün kenarına çizgi çekmiş</b><small>"Mesele (1)" alıştırmasının tamamını kenardan işaretlemiş.<br>Kaynak: ${SRC}</small></div></div>`;
+  if(a)h+=`<div class="atabox"><div class="m">✒</div><div><b>Atatürk bu satırın altını çizmiş</b><small>Kaynak: ${SRC}<br>Halkada bu satırı ${a.c+(ul?1:0)} kişi de çizdi</small></div></div>`;
+  h+=`<div class="acts"><button class="btn ${ul?"on":""}" onclick="toggleUL()">${ul?"✓ Altını çizdin":"✏️ Altını çiz"}</button></div>`;
+  h+=`<div class="sh">Yorumlar · ${list.length}</div>`;
+  h+=list.length?list.map(c=>{const u=U[c.u];
+    return`<div class="cm ${c.mine?"mine":""}"><div class="av" style="background:${u.c}">${c.mine?"SEN":ini(c.u)}</div>
+      <div class="bd"><div class="nm" ${c.mine?"":`style="color:${u.c}"`}>${c.mine?"Senin yorumun":c.u} ${u.s?`<em>· ${u.s}</em>`:""}</div>${c.t}</div>
+      <button class="like ${c.liked?"on":""}" ${c.mine?"disabled":""} onclick="like(${c.id})"><span class="h">${c.liked?"♥":"♡"}</span>${c.l}</button></div>`}).join("")
+    :`<div class="empty">Bu satıra henüz yorum yok. İlk yorumu sen yaz.</div>`;
+  h+=`<div class="sh">Senin yorumun</div><textarea id="ta" placeholder="Bu satır sana ne düşündürdü?"></textarea>
+      <div class="acts"><button class="btn pri" onclick="send()">Paylaş</button></div>`;
+  $("sheet").innerHTML=h;
+}
+function like(id){const c=C.find(x=>x.id===id);c.liked=!c.liked;c.l+=c.liked?1:-1;kaydet();drawSheet();render()}
+function toggleUL(){
+  if(MYUL.has(cur))MYUL.delete(cur);else{MYUL.add(cur);
+    if(ATA[cur])toast(`<span class="m">✒</span><div><b>Atatürk de bu satırın altını çizmiş!</b><br>Onunla aynı satırdasın. Sen ve ${ATA[cur].c} kişi daha.</div>`,"ata");
+    else toast("✏️ Altını çizdin. Mavi çizgiyle sadece sana görünür.");
+  }
+  kaydet();
+  drawSheet();render();
+}
+function send(){
+  const t=$("ta").value.trim();if(!t){$("ta").focus();return}
+  C.push({id:C.length,sid:cur,u:"Sen",t,l:0,mine:true,liked:false});
+  kaydet();
+  drawSheet();render();renderLib();
+  toast("💬 Yorumun halkayla paylaşıldı. Senin notların mavi kesikli çerçeveyle görünür.");
+}
+let tt;function toast(h,k){const t=$("toast");t.className="";t.innerHTML=h;if(k)t.classList.add(k);requestAnimationFrame(()=>t.classList.add("on"));clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),3200)}
+
+/* canlı okuyucu sayısı */
+setInterval(()=>{$("live").textContent=(5+Math.floor(Math.random()*4))+" kişi bu sayfada"},4000);
+renderLib();
+</script>
+</body>
+</html>
