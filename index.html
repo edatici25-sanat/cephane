@@ -200,14 +200,37 @@ textarea:focus{outline:none;border-color:var(--me)}
 .page p{scroll-margin-top:150px}
 .page p.flash{animation:flash 1.6s ease}
 @keyframes flash{0%,40%{background:rgba(31,95,191,.14)}100%{background:transparent}}
+select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237b6e58' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--ink)}
+.gerr{color:var(--ata);font-size:13px;font-weight:600;margin-top:10px}
+.skip{display:block;width:100%;margin-top:10px;border:none;background:none;color:var(--muted);font-size:13px;font-weight:600;text-decoration:underline;padding:6px}
+.fi.bad{border-color:var(--ata)}
 </style>
 </head>
 <body>
 <div id="app">
-
+<!-- ============ GİRİŞ ============ -->
+<section id="giris" class="screen">
+  <div class="hero" style="padding-top:44px;padding-bottom:26px">
+    <div class="brand">Cep<span>(hane)</span></div>
+    <div class="tag" style="max-width:330px"><i>Cebindeki kitaplık, haneni büyüten okuma halkası, bugünün cephanesi: bilgi.</i><br><br>Atatürk'ün okuduğu kitapları, onun altını çizdiği satırlarla birlikte bir okuma halkasıyla oku.</div>
+  </div>
+  <div class="sec">
+    <h3 id="gTitle">Seni tanıyalım</h3>
+    <div class="fl">Ad *</div><input class="fi" id="gAd" placeholder="Adın">
+    <div class="fl">Soyad *</div><input class="fi" id="gSoyad" placeholder="Soyadın">
+    <div class="fl">İl *</div><select class="fi" id="gIl"></select>
+    <div class="fl">Meslek</div><select class="fi" id="gMeslek" onchange="meslekSec(this.value)"></select>
+    <input class="fi" id="gDiger" placeholder="Mesleğini yaz" style="display:none;margin-top:8px">
+    <div class="gerr" id="gErr"></div>
+    <button class="bigbtn" style="margin-top:18px" onclick="girisYap()" id="gBtn">Başla</button>
+    <button class="skip" id="gSkip" onclick="misafir()">Şimdilik misafir olarak göz at</button>
+    <p class="note" style="padding:12px 0 0">Bilgilerin yalnızca bu cihazda saklanır.</p>
+  </div>
+</section>
 <!-- ============ KÜTÜPHANE ============ -->
-<section id="lib" class="screen on">
+<section id="lib" class="screen">
   <div class="hero">
+        <div class="kick" id="hello"></div>
     <div class="brand">Cep<span>(Hane)</span></div>
     <div class="facts">
       <div class="fact"><b>3.997</b><small>kitabı okuduğu tespit edildi</small></div>
@@ -307,8 +330,8 @@ textarea:focus{outline:none;border-color:var(--me)}
 <!-- ============ PROFİL ============ -->
 <section id="profil" class="screen">
   <div class="hero">
-    <div class="brand" style="font-size:24px">Eda</div>
-    <div class="tag">Bilecik Okuma Halkası üyesi</div>
+    <div class="brand" style="font-size:24px" id="pAd"></div>
+    <div class="tag" id="pSub"></div>
   </div>
   <div class="sec">
     <h3>Okuma özetin</h3>
@@ -321,6 +344,9 @@ textarea:focus{outline:none;border-color:var(--me)}
   <div class="sec">
     <h3>Notların</h3>
     <div id="pNotes"></div>
+  </div>
+    <div class="sec">
+    <button class="bigbtn" onclick="go('giris')">✏️ Profili düzenle</button>
   </div>
 </section>
 
@@ -416,6 +442,46 @@ let LAST="8-0"; // kaldığın satır
 const txt=sid=>{const[b,i]=sid.split("-").map(Number);return B[b].s[i][LANG]};
 const blk=sid=>sid.split("-")[0];
 function setLang(l,b){LANG=l;document.querySelectorAll(".lg").forEach(x=>x.classList.toggle("on",x===b));render();if($("sheet").classList.contains("on"))drawSheet()}
+/* ---------- Profil ve giriş ---------- */
+let PROFIL=null;
+const ILLER=["Adana","Adıyaman","Afyonkarahisar","Ağrı","Aksaray","Amasya","Ankara","Antalya","Ardahan","Artvin","Aydın","Balıkesir","Bartın","Batman","Bayburt","Bilecik","Bingöl","Bitlis","Bolu","Burdur","Bursa","Çanakkale","Çankırı","Çorum","Denizli","Diyarbakır","Düzce","Edirne","Elazığ","Erzincan","Erzurum","Eskişehir","Gaziantep","Giresun","Gümüşhane","Hakkari","Hatay","Iğdır","Isparta","İstanbul","İzmir","Kahramanmaraş","Karabük","Karaman","Kars","Kastamonu","Kayseri","Kilis","Kırıkkale","Kırklareli","Kırşehir","Kocaeli","Konya","Kütahya","Malatya","Manisa","Mardin","Mersin","Muğla","Muş","Nevşehir","Niğde","Ordu","Osmaniye","Rize","Sakarya","Samsun","Şanlıurfa","Siirt","Sinop","Sivas","Şırnak","Tekirdağ","Tokat","Trabzon","Tunceli","Uşak","Van","Yalova","Yozgat","Zonguldak"];
+const MESLEKLER=["Öğrenci","Öğretmen","Çalışan","Emekli","Diğer"];
+let secMeslek="";
+
+function renderGiris(){
+  const p=PROFIL||{};
+  $("gIl").innerHTML=`<option value="">İl seç</option>`+ILLER.map(il=>`<option ${p.il===il?"selected":""}>${il}</option>`).join("");
+  $("gAd").value=p.ad||"";
+  $("gSoyad").value=p.soyad||"";
+  secMeslek=p.meslek?(MESLEKLER.includes(p.meslek)?p.meslek:"Diğer"):"";
+  $("gDiger").value=(p.meslek&&!MESLEKLER.includes(p.meslek))?p.meslek:"";
+  meslekCiz();
+  const duzenle=!!(PROFIL&&!PROFIL.misafir);
+  $("gTitle").textContent=duzenle?"Profilini düzenle":"Seni tanıyalım";
+  $("gBtn").textContent=duzenle?"Kaydet":"Başla";
+  $("gSkip").style.display=duzenle?"none":"block";
+  $("gErr").textContent="";
+}
+function meslekCiz(){
+  $("gMeslek").innerHTML=`<option value="">Mesleğinizi belirtiniz</option>`+MESLEKLER.map(m=>`<option ${secMeslek===m?"selected":""}>${m}</option>`).join("");
+  $("gDiger").style.display=secMeslek==="Diğer"?"block":"none";
+}
+function meslekSec(m){secMeslek=m;meslekCiz();if(m==="Diğer")$("gDiger").focus()}
+function girisYap(){
+  const ad=$("gAd").value.trim(), soyad=$("gSoyad").value.trim(), il=$("gIl").value;
+  if(!ad||!soyad||!il){$("gErr").textContent="Lütfen ad, soyad ve ilini doldur.";return}
+  const meslek=secMeslek==="Diğer"?$("gDiger").value.trim():secMeslek;
+  const yeni=!PROFIL||PROFIL.misafir;
+  PROFIL={ad,soyad,il,meslek};
+  localStorage.setItem("profil",JSON.stringify(PROFIL));
+  go(yeni?"lib":"profil");
+  toast(yeni?`👋 Hoş geldin ${ad}!`:"✓ Profilin güncellendi.");
+}
+function misafir(){
+  PROFIL={ad:"Misafir",soyad:"",il:"",meslek:"",misafir:true};
+  localStorage.setItem("profil",JSON.stringify(PROFIL));
+  go("lib");
+}
 /* ---------- Kayıt (localStorage) ---------- */
 function kaydet(){
   localStorage.setItem("yorumlar", JSON.stringify(C));
@@ -429,6 +495,8 @@ function yukle(){
   if (c) { MYUL.clear(); JSON.parse(c).forEach(sid => MYUL.add(sid)); }
   const s = localStorage.getItem("sonSatir");
   if (s) LAST = s;
+  const p = localStorage.getItem("profil");
+  if (p) PROFIL = JSON.parse(p);
 }
 yukle();
 /* ---------- Yardımcılar ---------- */
@@ -442,10 +510,12 @@ function go(id){
   closeSheet();
   document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===id));
+  document.querySelector(".tabs").style.display=(id==="giris")?"none":"flex";
   window.scrollTo(0,0);
   if(id==="lib")renderLib();
   if(id==="profil")renderProfil();
   if(id==="halka")renderHalka();
+  if(id==="giris")renderGiris();
 }
 function openBook(){go("read");render()}
 function tog(b){L[b.dataset.l]=!L[b.dataset.l];b.classList.toggle("on",L[b.dataset.l]);render()}
@@ -457,6 +527,7 @@ function resume(){
   p.classList.add("flash");setTimeout(()=>p.classList.remove("flash"),1700);
 }
 function renderLib(){
+  $("hello").textContent=(PROFIL&&!PROFIL.misafir)?`Merhaba ${PROFIL.ad} 👋`:"Hoş geldin 👋";
   $("lastLine").textContent="“"+txt(LAST)+"”";
   const names=["Zeynep K.","Ayşe Teyze","Can","Elif Ö.","Hüseyin Amca","Mert A."];
   $("avs").innerHTML=names.map(n=>`<div class="av" style="background:${U[n].c}">${ini(n)}</div>`).join("")+`<span>+12 üye · yaşları 16–78</span>`;
@@ -464,6 +535,9 @@ function renderLib(){
 }
 
 function renderProfil(){
+  const p=PROFIL||{};
+  $("pAd").textContent=p.misafir?"Misafir":`${p.ad} ${p.soyad}`;
+  $("pSub").textContent=p.misafir?"Henüz giriş yapmadın":[p.il,p.meslek].filter(Boolean).join(" · ");
   const mine=C.filter(c=>c.mine);
   $("pUl").textContent=MYUL.size;
   $("pCm").textContent=mine.length;
@@ -610,7 +684,7 @@ let tt;function toast(h,k){const t=$("toast");t.className="";t.innerHTML=h;if(k)
 
 /* canlı okuyucu sayısı */
 setInterval(()=>{$("live").textContent=(5+Math.floor(Math.random()*4))+" kişi bu sayfada"},4000);
-renderLib();
+go(PROFIL?"lib":"giris");
 </script>
 </body>
 </html>
