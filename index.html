@@ -213,6 +213,7 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .btn.wa{display:block;width:100%;margin-top:4px;background:#25D366;border-color:#25D366;color:#fff;text-align:center;text-decoration:none}
 .ayar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;cursor:pointer}
 .ayar input{width:20px;height:20px;accent-color:var(--ink);flex-shrink:0}
+.sil{border:none;background:none;color:var(--ata);font-size:12px;font-weight:600;padding:4px 0 0;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -487,7 +488,7 @@ const U={
  "Hüseyin Amca":{c:"#2d9cdb",s:"emekli öğretmen"},
  "Sen":{c:"#1f5fbf",s:""}
 };
-let C=[
+const SEED=[
  {sid:"3-0",u:"Ayşe Teyze",t:"Köyde herkes birbirine dayanırdı; şimdi apartmanda komşumuzun adını bilmiyoruz. Bu başlık bugün daha da önemli.",l:96},
  {sid:"3-0",u:"Mert A.",t:"Yaklaşık yüz yıl önce yazılmış ama tam bugünün konusu.",l:21},
  {sid:"4-1",u:"Can",t:"Şehirde başkalarına daha çok dayanıyoruz ama onları daha az tanıyoruz. İlginç bir çelişki.",l:44},
@@ -496,7 +497,9 @@ let C=[
  {sid:"10-1",u:"Hüseyin Amca",t:"Kırk yıl öğretmenlik yaptım. Bu soruyu sınıfta sorduğumda cevabı hep birlikte bulurduk.",l:12},
  {sid:"10-1",u:"Zeynep K.",t:"Halkamız tam olarak bu: toplulukta yaşamanın faydasını birlikte konuşmak.",l:41},
 ];
-C.forEach((c,i)=>{c.id=i;c.liked=false});
+let UZAK=[];   // Firestore'dan gelen gerçek yorumlar
+let C=[];      // ekranda gösterilen tüm yorumlar = SEED + UZAK
+let BEGEN=new Set(JSON.parse(localStorage.getItem("begeniler")||"[]")); // beğendiğin yorumların kimlikleri
 const MYUL=new Set();
 const L={ata:true,com:true,me:true};
 let LANG="o";
@@ -613,7 +616,7 @@ async function girisYap(){
 async function cikisYap(){
   await auth.signOut();
   // bu cihazdaki kişisel veriler silinir; bir sonraki kişi temiz başlar
-  ["profil","yorumlar","cizgiler","sonSatir","halkalar","bulusma","paylas"].forEach(k=>localStorage.removeItem(k));
+  ["profil","begeniler","cizgiler","sonSatir","halkalar","bulusma","paylas"].forEach(k=>localStorage.removeItem(k));
   location.reload();
 }
 function misafir(){
@@ -631,15 +634,14 @@ function paylasDegistir(v){
 }
 /* ---------- Kayıt (localStorage) ---------- */
 function kaydet(){
-  localStorage.setItem("yorumlar", JSON.stringify(C));
+  localStorage.setItem("begeniler", JSON.stringify([...BEGEN]));
   localStorage.setItem("cizgiler", JSON.stringify([...MYUL]));
   if (LAST) localStorage.setItem("sonSatir", LAST);
   localStorage.setItem("halkalar", JSON.stringify(MYH));
   localStorage.setItem("bulusma", going ? "1" : "");
 }
 function yukle(){
-  const y = localStorage.getItem("yorumlar");
-  if (y) C = JSON.parse(y);
+  
   const c = localStorage.getItem("cizgiler");
   if (c) { MYUL.clear(); JSON.parse(c).forEach(sid => MYUL.add(sid)); }
   const s = localStorage.getItem("sonSatir");
@@ -651,6 +653,39 @@ function yukle(){
   going = localStorage.getItem("bulusma") === "1";
 }
 yukle();
+/* ---------- Paylaşılan yorumlar (Firestore) ---------- */
+// Başkasının yazdığı metni ekrana güvenle basmak için: < > & " ' karakterlerini zararsız hâle getirir
+function kacis(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+// Gerçek kullanıcılar için isimden sabit bir renk üretir
+const RENKLER=["#e0a800","#2fa866","#d9622b","#9b51e0","#e0457b","#2d9cdb","#8a6a00","#c0392b"];
+function renk(ad){let h=0;for(const ch of ad)h=(h*31+ch.charCodeAt(0))%997;return RENKLER[h%RENKLER.length]}
+// Bir yorumun yazarının rengi ve alt yazısı
+function kisi(c){return c.mine?U["Sen"]:(U[c.u]||{c:renk(c.u),s:c.il||""})}
+function yorumlariBirlestir(){
+  const benimUid=auth.currentUser?auth.currentUser.uid:null;
+  C=[...SEED.map((c,i)=>({...c,id:"s"+i})), ...UZAK.map(c=>({...c,mine:c.uid===benimUid}))];
+  C.forEach(c=>{c.liked=BEGEN.has(c.id); c.l=(c.l0||0)+(c.liked?1:0)});
+}
+function yenile(){
+  if($("read").classList.contains("on"))render();
+  if($("sheet").classList.contains("on")&&cur){const ta=$("ta"),v=ta?ta.value:"";drawSheet();if($("ta"))$("ta").value=v}
+  if($("lib").classList.contains("on"))renderLib();
+  if($("profil").classList.contains("on"))renderProfil();
+}
+// Firestore'daki yorumları canlı dinle: biri yorum yazınca herkesin ekranı güncellenir
+function yorumlariDinle(){
+  db.collection("yorumlar").orderBy("ts").onSnapshot(snap=>{
+    UZAK=snap.docs.map(d=>{const v=d.data();return{id:"f_"+d.id,fid:d.id,sid:v.sid,uid:v.uid,u:v.ad,il:v.il||"",t:v.t,l0:0}});
+    yorumlariBirlestir(); yenile();
+  },e=>console.warn("Yorumlar okunamadı:",e));
+}
+async function yorumSil(fid){
+  if(!confirm("Bu yorumu silmek istediğine emin misin?"))return;
+  try{await db.collection("yorumlar").doc(fid).delete();toast("🗑 Yorumun silindi.")}
+  catch(e){toast("Yorum silinemedi: "+e.message)}
+}
+SEED.forEach(c=>{c.l0=c.l});
+yorumlariBirlestir();
 /* ---------- Yardımcılar ---------- */
 const $=id=>document.getElementById(id);
 const ini=n=>n.split(" ").map(w=>w[0]).join("").slice(0,2);
@@ -863,15 +898,15 @@ function render(){
     h+="</p>";
     if(L.com){
       const top=C.filter(c=>blk(c.sid)==bi&&!c.mine).sort((x,y)=>y.l-x.l)[0];
-      if(top){const u=U[top.u];
+      if(top){const u=kisi(top);
         h+=`<div class="cc" style="background:${tint(u.c,.13)};border-color:${tint(u.c,.35)}" onclick="openSheet('${top.sid}')">
           <div class="av" style="background:${u.c};width:26px;height:26px;margin:0;border:none">${ini(top.u)}</div>
-          <div class="bd"><div class="who" style="color:${u.c}">${top.u} <em>· ${u.s}</em></div>${top.t}</div>
+          <div class="bd"><div class="who" style="color:${u.c}">${kacis(top.u)}${u.s?` <em>· ${kacis(u.s)}</em>`:""}</div>${kacis(top.t)}</div>
           <div class="lk" style="color:${u.c}">♥ ${top.l}</div></div>`;}
     }
     if(L.me){
       C.filter(c=>blk(c.sid)==bi&&c.mine).forEach(c=>{
-        h+=`<div class="cc mine" onclick="openSheet('${c.sid}')"><div class="bd"><div class="who">Senin notun<span class="badge" style="background:var(--me);color:#fff">SEN</span></div>${c.t}<div class="q">“${txt(c.sid)}”</div></div><div class="lk">♥ ${c.l}</div></div>`;
+        h+=`<div class="cc mine" onclick="openSheet('${c.sid}')"><div class="bd"><div class="who">Senin notun<span class="badge" style="background:var(--me);color:#fff">SEN</span></div>${kacis(c.t)}<div class="q">“${txt(c.sid)}”</div></div><div class="lk">♥ ${c.l}</div></div>`;
       });
     }
     if(bi===BR[1])h+=`</div>`;
@@ -880,7 +915,7 @@ function render(){
   $("page").classList.toggle("o",LANG==="o");
   $("src").textContent=SRC;
   const best=C.filter(c=>!c.mine).sort((x,y)=>y.l-x.l).slice(0,3);
-  $("top3").innerHTML=`<h4>🏆 Bu sayfada en çok beğenilenler</h4>`+best.map((c,i)=>{const u=U[c.u];return`<div class="cc" style="background:${tint(u.c,.13)};margin:6px 0" onclick="openSheet('${c.sid}')"><b style="color:${u.c}">${i+1}</b><div class="bd"><div class="who" style="color:${u.c}">${c.u}</div>${c.t}</div><div class="lk" style="color:${u.c}">♥ ${c.l}</div></div>`}).join("");
+  $("top3").innerHTML=`<h4>🏆 Bu sayfada en çok beğenilenler</h4>`+best.map((c,i)=>{const u=kisi(c);return`<div class="cc" style="background:${tint(u.c,.13)};margin:6px 0" onclick="openSheet('${c.sid}')"><b style="color:${u.c}">${i+1}</b><div class="bd"><div class="who" style="color:${u.c}">${kacis(c.u)}</div>${kacis(c.t)}</div><div class="lk" style="color:${u.c}">♥ ${c.l}</div></div>`}).join("");
   $("top3").style.display=L.com?"block":"none";
 }
 
@@ -897,16 +932,17 @@ function drawSheet(){
   if(a)h+=`<div class="atabox"><div class="m">✒</div><div><b>Atatürk bu satırın altını çizmiş</b><small>Kaynak: ${SRC}<br>Halkada bu satırı ${a.c+(ul?1:0)} kişi de çizdi</small></div></div>`;
   h+=`<div class="acts"><button class="btn ${ul?"on":""}" onclick="toggleUL()">${ul?"✓ Altını çizdin":"✏️ Altını çiz"}</button></div>`;
   h+=`<div class="sh">Yorumlar · ${list.length}</div>`;
-  h+=list.length?list.map(c=>{const u=U[c.u];
+  h+=list.length?list.map(c=>{const u=kisi(c);
     return`<div class="cm ${c.mine?"mine":""}"><div class="av" style="background:${u.c}">${c.mine?"SEN":ini(c.u)}</div>
-      <div class="bd"><div class="nm" ${c.mine?"":`style="color:${u.c}"`}>${c.mine?"Senin yorumun":c.u} ${u.s?`<em>· ${u.s}</em>`:""}</div>${c.t}</div>
-      <button class="like ${c.liked?"on":""}" ${c.mine?"disabled":""} onclick="like(${c.id})"><span class="h">${c.liked?"♥":"♡"}</span>${c.l}</button></div>`}).join("")
+      <div class="bd"><div class="nm" ${c.mine?"":`style="color:${u.c}"`}>${c.mine?"Senin yorumun":kacis(c.u)} ${!c.mine&&u.s?`<em>· ${kacis(u.s)}</em>`:""}</div>${kacis(c.t)}
+      ${c.mine&&c.fid?`<button class="sil" onclick="yorumSil('${c.fid}')">Sil</button>`:""}</div>
+      <button class="like ${c.liked?"on":""}" ${c.mine?"disabled":""} onclick="like('${c.id}')"><span class="h">${c.liked?"♥":"♡"}</span>${c.l}</button></div>`}).join("")
     :`<div class="empty">Bu satıra henüz yorum yok. İlk yorumu sen yaz.</div>`;
   h+=`<div class="sh">Senin yorumun</div><textarea id="ta" placeholder="Bu satır sana ne düşündürdü?"></textarea>
       <div class="acts"><button class="btn pri" onclick="send()">Paylaş</button></div>`;
   $("sheet").innerHTML=h;
 }
-function like(id){const c=C.find(x=>x.id===id);c.liked=!c.liked;c.l+=c.liked?1:-1;kaydet();drawSheet();render()}
+function like(id){BEGEN.has(id)?BEGEN.delete(id):BEGEN.add(id);kaydet();yorumlariBirlestir();drawSheet();render()}
 function toggleUL(){
   if(MYUL.has(cur))MYUL.delete(cur);else{MYUL.add(cur);
     if(ATA[cur])toast(`<span class="m">✒</span><div><b>Atatürk de bu satırın altını çizmiş!</b><br>Onunla aynı satırdasın. Sen ve ${ATA[cur].c} kişi daha.</div>`,"ata");
@@ -915,12 +951,21 @@ function toggleUL(){
   kaydet();
   drawSheet();render();
 }
-function send(){
+async function send(){
   const t=$("ta").value.trim();if(!t){$("ta").focus();return}
-  C.push({id:C.length,sid:cur,u:"Sen",t,l:0,mine:true,liked:false});
-  kaydet();
-  drawSheet();render();renderLib();
-  toast("💬 Yorumun halkayla paylaşıldı. Senin notların mavi kesikli çerçeveyle görünür.");
+  if(misafirMi()||!auth.currentUser)return girisGerekli("Yorum yazmak");
+  if(t.length>500){toast("Yorum en fazla 500 karakter olabilir.");return}
+  try{
+    await db.collection("yorumlar").add({
+      sid:cur, t,
+      uid:auth.currentUser.uid,
+      ad:`${PROFIL.ad} ${(PROFIL.soyad||"")[0]||""}.`.trim(),
+      il:PROFIL.il||"",
+      ts:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    $("ta").value="";
+    toast("💬 Yorumun halkayla paylaşıldı. Herkes görebilir.");
+  }catch(e){toast("Yorum gönderilemedi: "+e.message)}
 }
 let tt;function toast(h,k){const t=$("toast");t.className="";t.innerHTML=h;if(k)t.classList.add(k);requestAnimationFrame(()=>t.classList.add("on"));clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),3200)}
 
@@ -928,8 +973,10 @@ let tt;function toast(h,k){const t=$("toast");t.className="";t.innerHTML=h;if(k)
 setInterval(()=>{$("live").textContent=(5+Math.floor(Math.random()*4))+" kişi bu sayfada"},4000);
 go(PROFIL?"lib":"giris");
 davetKontrol();
+yorumlariDinle();
 // Firebase oturumu: hesabı olan biri giriş yapmış mı?
 auth.onAuthStateChanged(async user=>{
+    yorumlariBirlestir(); yenile();
   if(user){
     if(!PROFIL||PROFIL.misafir){
       const d=await db.collection("kullanicilar").doc(user.uid).get();
