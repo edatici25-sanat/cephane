@@ -222,6 +222,9 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
   </div>
     <div class="sec">
     <h3 id="gTitle">Seni tanıyalım</h3>
+      <div id="gHesapBilgi" style="display:none">
+      <div class="fl">E-posta</div><input class="fi" id="gMailRO" disabled style="background:#efe6d2;color:var(--muted)">
+    </div>
     <div id="gProfil">
       <div class="fl">Ad *</div><input class="fi" id="gAd" placeholder="Adın">
       <div class="fl">Soyad *</div><input class="fi" id="gSoyad" placeholder="Soyadın">
@@ -233,8 +236,10 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
       <div class="fl">E-posta *</div><input class="fi" id="gEposta" type="email" placeholder="ornek@mail.com" autocomplete="email">
       <div class="fl">Şifre *</div><input class="fi" id="gSifre" type="password" placeholder="En az 6 karakter" autocomplete="current-password">
     </div>
+    <button class="skip" id="gForgot" onclick="sifremiUnuttum()" style="text-align:right;padding:6px 0">Şifremi unuttum</button>
     <div class="gerr" id="gErr"></div>
     <button class="bigbtn" style="margin-top:18px" onclick="girisYap()" id="gBtn">Hesap oluştur</button>
+    <button class="skip" id="gCancel" onclick="go('profil')">Vazgeç</button>
     <button class="skip" id="gToggle" onclick="modDegistir()">Zaten hesabın var mı? Giriş yap</button>
     <button class="skip" id="gSkip" onclick="misafir()">Şimdilik misafir olarak göz at</button>
   </div>
@@ -514,7 +519,22 @@ function renderGiris(){
   $("gToggle").textContent=MOD==="giris"?"Hesabın yok mu? Hesap oluştur":"Zaten hesabın var mı? Giriş yap";
   $("gToggle").style.display=MOD==="duzenle"?"none":"block";
   $("gSkip").style.display=MOD==="duzenle"?"none":"block";
-  $("gErr").textContent="";
+    $("gErr").textContent="";
+  const duz=MOD==="duzenle";
+  $("gHesapBilgi").style.display=duz?"block":"none";
+  if(duz&&auth.currentUser)$("gMailRO").value=auth.currentUser.email;
+  $("gCancel").style.display=duz?"block":"none";
+  $("gForgot").style.display=(MOD==="giris"||duz)?"block":"none";
+  $("gForgot").textContent=duz?"🔑 Şifremi değiştir":"Şifremi unuttum";
+}
+async function sifremiUnuttum(){
+  const eposta=(MOD==="duzenle"&&auth.currentUser)?auth.currentUser.email:$("gEposta").value.trim();
+  if(!eposta){$("gErr").textContent="Önce e-posta adresini yaz, bağlantıyı oraya gönderelim.";return}
+  try{
+    await auth.sendPasswordResetEmail(eposta);
+    $("gErr").textContent="";
+    toast(`📧 Şifre yenileme bağlantısı ${eposta} adresine gönderildi. Gelen kutunu ve spam klasörünü kontrol et.`);
+  }catch(e){$("gErr").textContent=hataMesaji(e)}
 }
 function modDegistir(){MOD=MOD==="giris"?"kayit":"giris";renderGiris()}
 function profilDuzenle(){MOD="duzenle";go("giris")}
