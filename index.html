@@ -23,7 +23,7 @@ button{font-family:inherit;cursor:pointer}
 
 /* ---------- Kütüphane ---------- */
 .hero{padding:28px 22px 20px;background:linear-gradient(160deg,#2a2318,#4a3a24);color:#f8f2e4;position:relative;overflow:hidden}
-.hero:after{content:"(ö)";position:absolute;right:-6px;top:-18px;font-family:var(--hand);font-size:120px;color:rgba(179,38,30,.35);transform:rotate(-12deg)}
+
 .brand{font-family:var(--serif);font-size:30px;font-weight:600;letter-spacing:-.5px}
 .brand span{color:#e8a598}
 .tag{margin-top:6px;font-size:14px;opacity:.85;line-height:1.45;max-width:300px}
@@ -269,7 +269,7 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
       <div class="pl">👥</div>
       <div><b>Henüz bir halkan yok</b><small>İlindeki okuma halkalarına göz at ya da kendi halkanı kur.</small></div>
     </div>
-    <div class="circle" id="halkaCard onclick=go('halka')" style="cursor:pointer">
+    <div class="circle" id="halkaCard" onclick="go('halka')" style="cursor:pointer">
       <div class="top">
         <div class="ic">📚</div>
         <div><b class="anaHalkaAd">Bilecik Okuma Halkası</b><p>18 üye · Cumartesi 14.00 · İl Halk Kütüphanesi</p></div>
@@ -282,7 +282,13 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 
   <p class="note">Kitap metni ve Atatürk'ün işaretleri gerçektir; Anıtkabir Derneği'nin "Atatürk'ün Okuduğu Kitaplar" (2001) arşivindeki tıpkıbasımdan aktarılmıştır. Okuma halkası, üyeler ve yorumlar demo amaçlı örnektir.</p>
   </div>
-  <div id="libGuest" class="gq">Bir toplumun refahı, okudukça ve okuduklarını paylaştıkça çoğalır.</div>
+  <div id="libGuest">
+    <div class="gq" style="display:block;padding-bottom:24px">Bir toplumun refahı, okudukça ve okuduklarını paylaştıkça çoğalır.</div>
+    <div class="sec">
+      <button class="bigbtn" onclick="go('kitaplar')">📖 Kitaplara göz at</button>
+      <button class="bigbtn" style="background:none;color:var(--ink);border:1.5px solid var(--ink)" onclick="MOD='kayit';go('giris')">✍️ Hesap oluştur</button>
+    </div>
+  </div>
 </section>
 
 <!-- ============ KİTAPLAR ============ -->
