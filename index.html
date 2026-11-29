@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cep(Hane)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Caveat:wght@600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Caveat:wght@600&family=Inter:wght@400;500;600;700&family=Courier+Prime&family=Dancing+Script:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{
   --paper:#f8f2e4;--paper2:#fffaf0;--ink:#2a2318;--muted:#7b6e58;--line:#e4d8bf;
@@ -215,6 +215,64 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .ayar input{width:20px;height:20px;accent-color:var(--ink);flex-shrink:0}
 .sil{border:none;background:none;color:var(--ata);font-size:12px;font-weight:600;padding:4px 0 0;text-decoration:underline}
 .dogrula{margin-top:16px;background:#fdf3cc;border:1px solid #f0d77a;border-radius:12px;padding:12px;font-size:13.5px;line-height:1.5;color:#5c4700}
+/* ---------- Görünüm ayarları ---------- */
+.ayarlar{background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:4px 14px}
+.ay{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;font-size:14px}
+.ay+.ay{border-top:1px solid var(--line)}
+.seg{display:flex;background:var(--seg);border-radius:10px;padding:3px}
+.seg button{border:none;background:none;border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--paper2);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+:root{--seg:#efe6d2;--kutu:#fff}
+/* Yazı boyutu: 5 seviye, sadece değişkenler değişir */
+body{--okuma:17.5px;--asil:15.5px;--yorum:13.5px;--alinti:16px}
+body[data-boyut="k"]{--okuma:15.5px;--asil:14px;--yorum:12.5px;--alinti:14.5px}
+body[data-boyut="b"]{--okuma:19.5px;--asil:17px;--yorum:15px;--alinti:17.5px}
+body[data-boyut="bb"]{--okuma:22px;--asil:19px;--yorum:16.5px;--alinti:19.5px}
+body[data-boyut="bbb"]{--okuma:25px;--asil:21.5px;--yorum:18px;--alinti:22px}
+.page p{font-size:var(--okuma)} .page.o p{font-size:var(--asil)}
+.cc,.cm .bd{font-size:var(--yorum)} .quote{font-size:var(--alinti)}
+/* Yazı tipi */
+body{--okuma-font:var(--serif)}
+body[data-font="modern"]{--okuma-font:var(--sans)}
+body[data-font="daktilo"]{--okuma-font:"Courier Prime","Courier New",monospace}
+body[data-font="el"]{--okuma-font:var(--hand)}
+body[data-font="zarif"]{--okuma-font:"Dancing Script",cursive}
+.page p,.quote,.cont .last,.gq{font-family:var(--okuma-font)}
+/* Klasik dışında bir yazı tipi seçilirse orijinal metin de o yazı tipine geçer */
+body:not([data-font="klasik"]) .page.o p{font-family:var(--okuma-font)}
+body[data-font="italik"] :is(.page p,.quote){font-style:italic}
+/* El yazıları küçük göründüğü için biraz büyütülür */
+body[data-font="el"] .page p{font-size:calc(var(--okuma) * 1.25)}
+body[data-font="el"] .page.o p{font-size:calc(var(--asil) * 1.25)}
+body[data-font="zarif"] .page p{font-size:calc(var(--okuma) * 1.15)}
+body[data-font="zarif"] .page.o p{font-size:calc(var(--asil) * 1.15)}
+/* Görünüm: sade satırlar, küçük "Aa" düğmeleri, kısa sürgü */
+.ay.dik{flex-direction:column;align-items:stretch;gap:8px}
+.ay.dik b{color:var(--ata);font-weight:600}
+.kartlar{display:flex;gap:6px}
+.kart{flex:1;height:44px;padding:0;border:1.5px solid var(--line);border-radius:10px;background:var(--paper2);color:var(--ink);font-size:20px;display:flex;align-items:center;justify-content:center}
+.kart.on{border-color:var(--ata);background:var(--ata-bg)}
+.kaydir{display:flex;align-items:center;gap:8px;width:160px;font-family:var(--serif)}
+.kaydir span{font-size:12px} .kaydir span.buyuk{font-size:20px}
+.kaydir input{flex:1;min-width:0;accent-color:var(--ata)}
+/* Karanlık mod: renk değişkenlerini koyu tonlarla değiştir */
+body.koyu{--paper:#1b1814;--paper2:#25211b;--ink:#efe6d2;--muted:#a99c84;--line:#3a3329;--ata:#e5736a;--ata-bg:#3a201d;--me:#7aa7f0;--me-bg:#1d2840;--seg:#2f2a22;--kutu:#2b261f}
+body.koyu,html:has(body.koyu){background:#0f0d0a}
+body.koyu .fi,body.koyu textarea,body.koyu .btn,body.koyu .chip,body.koyu select.fi{background-color:var(--kutu);color:var(--ink);border-color:var(--line)}
+body.koyu .fi:disabled{background:#2f2a22!important}
+body.koyu .bigbtn,body.koyu .btn.pri,body.koyu .create .pl,body.koyu .circle .ic{background:#efe6d2;color:#1b1814;border-color:#efe6d2}
+body.koyu .lang,body.koyu .demo,body.koyu .prog,body.koyu .mem .pbar{background:#2f2a22}
+body.koyu .create{background:#221e18;border-color:#4a4134}
+body.koyu .guest{border-color:#4a4134}
+body.koyu .cc.mine,body.koyu .cm.mine .nm{color:#a9c6f5}
+body.koyu .dogrula{background:#3a3218;border-color:#6b5a22;color:#f0dc9a}
+body.koyu .tabs{background:#1f1b16}
+body.koyu .bar{background:rgba(27,24,20,.96)}
+body.koyu .brk:before{background:var(--paper)}
+body.koyu .s.h1{background:rgba(255,200,60,.18)} body.koyu .s.h2{background:rgba(255,190,40,.3)} body.koyu .s.h3{background:rgba(255,176,0,.42)}
+body.koyu .nh button{border-color:var(--ink);color:var(--ink)}
+body.koyu .skip{color:var(--muted)}
+body.koyu .lg.on{background:var(--paper2);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -387,6 +445,14 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
   <div class="sec">
     <h3>Notların</h3>
     <div id="pNotes"></div>
+  </div>
+    <div class="sec">
+    <h3>Görünüm</h3>
+    <div class="ayarlar">
+      <div class="ay"><span>🌙 Tema</span><div class="seg" id="sTema"></div></div>
+      <div class="ay"><span>🔠 Boyut</span><div class="kaydir"><span>A</span><input type="range" id="sBoyut" min="0" max="4" step="1" oninput="gorunumSec('boyut',BOYUTLAR[this.value])"><span class="buyuk">A</span></div></div>
+      <div class="ay dik"><span>✒️ Yazı tipi · <b id="fontAd"></b></span><div class="kartlar" id="sFont"></div></div>
+    </div>
   </div>
     <div class="sec" id="pGizlilik">
     <h3>Gizlilik</h3>
@@ -636,6 +702,38 @@ function paylasDegistir(v){
   PAYLAS=v; localStorage.setItem("paylas",v?"1":"0");
   toast(v?"👥 İlerlemen halka üyeleriyle paylaşılıyor.":"🔒 İlerlemen artık gizli.");
 }
+/* ---------- Görünüm ayarları ---------- */
+let GORUNUM=Object.assign({tema:"acik",boyut:"o",font:"klasik"},JSON.parse(localStorage.getItem("gorunum")||"{}"));
+function gorunumUygula(){
+  document.body.classList.toggle("koyu",GORUNUM.tema==="koyu");
+  document.body.dataset.boyut=GORUNUM.boyut;
+  document.body.dataset.font=GORUNUM.font;
+}
+function gorunumSec(anahtar,deger){
+  GORUNUM[anahtar]=deger;
+  localStorage.setItem("gorunum",JSON.stringify(GORUNUM));
+  gorunumUygula(); gorunumCiz();
+}
+// Bir ayar için düğme grubu çizer: [["acik","☀️ Açık"],["koyu","🌙 Koyu"]] gibi
+function segCiz(id,anahtar,secenekler){
+  $(id).innerHTML=secenekler.map(([d,yazi])=>`<button class="${GORUNUM[anahtar]===d?"on":""}" onclick="gorunumSec('${anahtar}','${d}')">${yazi}</button>`).join("");
+}
+// Sürgünün 5 durağı, küçükten büyüğe
+const BOYUTLAR=["k","o","b","bb","bbb"];
+// Yazı tipi kartları: [kod, ad, kartta "Aa" nasıl görünsün]
+const FONTLAR=[
+  ["klasik","Klasik","font-family:Lora,serif"],
+  ["italik","İtalik","font-family:Lora,serif;font-style:italic"],
+  ["el","El yazısı","font-family:Caveat,cursive;font-weight:600;font-size:26px"],
+  ["zarif","Zarif","font-family:'Dancing Script',cursive;font-size:24px"],
+  ["daktilo","Daktilo","font-family:'Courier Prime',monospace"],
+  ["modern","Modern","font-family:Inter,sans-serif"]];
+function gorunumCiz(){
+  segCiz("sTema","tema",[["acik","☀️ Açık"],["koyu","🌙 Koyu"]]);
+  $("sBoyut").value=BOYUTLAR.indexOf(GORUNUM.boyut);
+  $("sFont").innerHTML=FONTLAR.map(([d,ad,stil])=>`<button class="kart ${GORUNUM.font===d?"on":""}" style="${stil}" title="${ad}" onclick="gorunumSec('font','${d}')">Aa</button>`).join("");
+  $("fontAd").textContent=(FONTLAR.find(f=>f[0]===GORUNUM.font)||FONTLAR[0])[1];
+}
 /* ---------- Kayıt (localStorage) ---------- */
 function kaydet(){
   localStorage.setItem("begeniler", JSON.stringify([...BEGEN]));
@@ -749,6 +847,7 @@ function renderLib(){
 }
 
 function renderProfil(){
+  gorunumCiz();
   const p=PROFIL||{};
   $("pAd").textContent=p.misafir?"Misafir":`${p.ad} ${p.soyad}`;
   $("pSub").textContent=p.misafir?"Henüz giriş yapmadın":[p.il,p.meslek,aktifHalka()&&aktifHalka()+" üyesi"].filter(Boolean).join(" · ");
@@ -994,6 +1093,7 @@ let tt;function toast(h,k){const t=$("toast");t.className="";t.innerHTML=h;if(k)
 
 /* canlı okuyucu sayısı */
 setInterval(()=>{$("live").textContent=(5+Math.floor(Math.random()*4))+" kişi bu sayfada"},4000);
+gorunumUygula();
 go(PROFIL?"lib":"giris");
 davetKontrol();
 yorumlariDinle();
