@@ -214,6 +214,7 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .ayar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;cursor:pointer}
 .ayar input{width:20px;height:20px;accent-color:var(--ink);flex-shrink:0}
 .sil{border:none;background:none;color:var(--ata);font-size:12px;font-weight:600;padding:4px 0 0;text-decoration:underline}
+.dogrula{margin-top:16px;background:#fdf3cc;border:1px solid #f0d77a;border-radius:12px;padding:12px;font-size:13.5px;line-height:1.5;color:#5c4700}
 </style>
 </head>
 <body>
@@ -595,6 +596,7 @@ async function girisYap(){
       btn.disabled=true; btn.textContent="Hesap oluşturuluyor…";
       const k=await auth.createUserWithEmailAndPassword(eposta,sifre);
       await db.collection("kullanicilar").doc(k.user.uid).set(p);
+      await k.user.sendEmailVerification();   // e-postanın gerçekten sana ait olduğunu doğrulamak için
       PROFIL=p;
     }else{
       btn.disabled=true; btn.textContent="Giriş yapılıyor…";
@@ -604,7 +606,9 @@ async function girisYap(){
     }
     localStorage.setItem("profil",JSON.stringify(PROFIL));
     $("gSifre").value="";
-    go("lib"); toast(`👋 Hoş geldin ${PROFIL.ad}!`);
+    go("lib");
+    toast(MOD==="kayit"?`👋 Hoş geldin ${PROFIL.ad}! ${eposta} adresine bir doğrulama e-postası gönderdik.`:`👋 Hoş geldin ${PROFIL.ad}!`);
+
     const dv=localStorage.getItem("davet");
     if(dv){localStorage.removeItem("davet");halkayaKatil(dv)}
   }catch(e){
@@ -678,6 +682,18 @@ function yorumlariDinle(){
     UZAK=snap.docs.map(d=>{const v=d.data();return{id:"f_"+d.id,fid:d.id,sid:v.sid,uid:v.uid,u:v.ad,il:v.il||"",t:v.t,l0:0}});
     yorumlariBirlestir(); yenile();
   },e=>console.warn("Yorumlar okunamadı:",e));
+}
+async function dogrulamaGonder(){
+  try{await auth.currentUser.sendEmailVerification();toast("📧 Doğrulama e-postası tekrar gönderildi.")}
+  catch(e){toast(hataMesaji(e))}
+}
+async function dogrulamaKontrol(){
+  await auth.currentUser.reload();               // Firebase'den güncel durumu al
+  if(auth.currentUser.emailVerified){
+    await auth.currentUser.getIdToken(true);     // güvenlik kuralları da yeni durumu görsün
+    toast("✓ E-postan doğrulandı. Artık yorum yazabilirsin!");
+  }else toast("Henüz doğrulanmamış görünüyor. E-postadaki bağlantıya tıkladın mı?");
+  drawSheet();
 }
 async function yorumSil(fid){
   if(!confirm("Bu yorumu silmek istediğine emin misin?"))return;
@@ -938,8 +954,14 @@ function drawSheet(){
       ${c.mine&&c.fid?`<button class="sil" onclick="yorumSil('${c.fid}')">Sil</button>`:""}</div>
       <button class="like ${c.liked?"on":""}" ${c.mine?"disabled":""} onclick="like('${c.id}')"><span class="h">${c.liked?"♥":"♡"}</span>${c.l}</button></div>`}).join("")
     :`<div class="empty">Bu satıra henüz yorum yok. İlk yorumu sen yaz.</div>`;
-  h+=`<div class="sh">Senin yorumun</div><textarea id="ta" placeholder="Bu satır sana ne düşündürdü?"></textarea>
+  const k=auth.currentUser;
+  if(k&&!misafirMi()&&!k.emailVerified){
+    h+=`<div class="dogrula">📧 <b>Yorum yazmak için e-postanı doğrula.</b><br>${kacis(k.email)} adresine gönderdiğimiz bağlantıya tıkla (spam klasörüne de bak).
+      <div class="acts"><button class="btn" onclick="dogrulamaGonder()">Tekrar gönder</button><button class="btn pri" onclick="dogrulamaKontrol()">Doğruladım</button></div></div>`;
+  }else{
+    h+=`<div class="sh">Senin yorumun</div><textarea id="ta" placeholder="Bu satır sana ne düşündürdü?"></textarea>
       <div class="acts"><button class="btn pri" onclick="send()">Paylaş</button></div>`;
+  }
   $("sheet").innerHTML=h;
 }
 function like(id){BEGEN.has(id)?BEGEN.delete(id):BEGEN.add(id);kaydet();yorumlariBirlestir();drawSheet();render()}
@@ -954,6 +976,7 @@ function toggleUL(){
 async function send(){
   const t=$("ta").value.trim();if(!t){$("ta").focus();return}
   if(misafirMi()||!auth.currentUser)return girisGerekli("Yorum yazmak");
+    if(!auth.currentUser.emailVerified){drawSheet();return}
   if(t.length>500){toast("Yorum en fazla 500 karakter olabilir.");return}
   try{
     await db.collection("yorumlar").add({
