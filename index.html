@@ -220,17 +220,23 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
     <div class="brand">Cep<span>(hane)</span></div>
     <div class="tag" style="max-width:330px"><i>Cebindeki kitaplık, haneni büyüten okuma halkası, bugünün cephanesi: bilgi.</i><br><br>Atatürk'ün okuduğu kitapları, onun altını çizdiği satırlarla birlikte bir okuma halkasıyla oku.</div>
   </div>
-  <div class="sec">
+    <div class="sec">
     <h3 id="gTitle">Seni tanıyalım</h3>
-    <div class="fl">Ad *</div><input class="fi" id="gAd" placeholder="Adın">
-    <div class="fl">Soyad *</div><input class="fi" id="gSoyad" placeholder="Soyadın">
-    <div class="fl">İl *</div><select class="fi" id="gIl"></select>
-    <div class="fl">Meslek</div><select class="fi" id="gMeslek" onchange="meslekSec(this.value)"></select>
-    <input class="fi" id="gDiger" placeholder="Mesleğini yaz" style="display:none;margin-top:8px">
+    <div id="gProfil">
+      <div class="fl">Ad *</div><input class="fi" id="gAd" placeholder="Adın">
+      <div class="fl">Soyad *</div><input class="fi" id="gSoyad" placeholder="Soyadın">
+      <div class="fl">İl *</div><select class="fi" id="gIl"></select>
+      <div class="fl">Meslek</div><select class="fi" id="gMeslek" onchange="meslekSec(this.value)"></select>
+      <input class="fi" id="gDiger" placeholder="Mesleğini yaz" style="display:none;margin-top:8px">
+    </div>
+    <div id="gHesap">
+      <div class="fl">E-posta *</div><input class="fi" id="gEposta" type="email" placeholder="ornek@mail.com" autocomplete="email">
+      <div class="fl">Şifre *</div><input class="fi" id="gSifre" type="password" placeholder="En az 6 karakter" autocomplete="current-password">
+    </div>
     <div class="gerr" id="gErr"></div>
-    <button class="bigbtn" style="margin-top:18px" onclick="girisYap()" id="gBtn">Başla</button>
+    <button class="bigbtn" style="margin-top:18px" onclick="girisYap()" id="gBtn">Hesap oluştur</button>
+    <button class="skip" id="gToggle" onclick="modDegistir()">Zaten hesabın var mı? Giriş yap</button>
     <button class="skip" id="gSkip" onclick="misafir()">Şimdilik misafir olarak göz at</button>
-    <p class="note" style="padding:12px 0 0">Bilgilerin yalnızca bu cihazda saklanır.</p>
   </div>
 </section>
 <!-- ============ KÜTÜPHANE ============ -->
@@ -263,7 +269,7 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
       <div class="pl">👥</div>
       <div><b>Henüz bir halkan yok</b><small>İlindeki okuma halkalarına göz at ya da kendi halkanı kur.</small></div>
     </div>
-    <div class="circle" id="halkaCard onclick="go('halka')" style="cursor:pointer">
+    <div class="circle" id="halkaCard onclick=go('halka')" style="cursor:pointer">
       <div class="top">
         <div class="ic">📚</div>
         <div><b class="anaHalkaAd">Bilecik Okuma Halkası</b><p>18 üye · Cumartesi 14.00 · İl Halk Kütüphanesi</p></div>
@@ -367,7 +373,8 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
     <div id="pNotes"></div>
   </div>
     <div class="sec">
-    <button class="bigbtn" id="pEdit" onclick="go('giris')">✏️ Profili düzenle</button>
+    <button class="bigbtn" id="pEdit" onclick="profilDuzenle()">✏️ Profili düzenle</button>
+    <button class="skip" id="pOut" onclick="cikisYap()">Çıkış yap</button>
   </div>
 </section>
 
@@ -409,8 +416,25 @@ select.fi{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 <div id="shade" onclick="closeSheet()"></div>
 <div id="sheet"></div>
 <div id="toast"></div>
-
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
+/* ---------- Firebase bağlantısı ---------- */
+// firebase-ayar.txt içindeki "const firebaseConfig = { ... };" bloğunu BURAYA yapıştır
+const firebaseConfig = {
+  apiKey: "AIzaSyAAwkgHQzNCEZZhfWM8FLaVQCQImkdBq7I",
+  authDomain: "cephane-e1fd6.firebaseapp.com",
+  projectId: "cephane-e1fd6",
+  storageBucket: "cephane-e1fd6.firebasestorage.app",
+  messagingSenderId: "420772711164",
+  appId: "1:420772711164:web:0da4b48ca6396ef194e579"
+
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();  
 /* ---------- Veri ----------
    Metin ve Atatürk'ün işaretleri: Atatürk'ün Okuduğu Kitaplar, Anıtkabir Derneği Yay. (2001),
    "Meseleler Vasıtasile Yurtdaşlık (I)", Sayfa 1 ve 3 tıpkıbasımı.
@@ -467,35 +491,95 @@ let PROFIL=null;
 const ILLER=["Adana","Adıyaman","Afyonkarahisar","Ağrı","Aksaray","Amasya","Ankara","Antalya","Ardahan","Artvin","Aydın","Balıkesir","Bartın","Batman","Bayburt","Bilecik","Bingöl","Bitlis","Bolu","Burdur","Bursa","Çanakkale","Çankırı","Çorum","Denizli","Diyarbakır","Düzce","Edirne","Elazığ","Erzincan","Erzurum","Eskişehir","Gaziantep","Giresun","Gümüşhane","Hakkari","Hatay","Iğdır","Isparta","İstanbul","İzmir","Kahramanmaraş","Karabük","Karaman","Kars","Kastamonu","Kayseri","Kilis","Kırıkkale","Kırklareli","Kırşehir","Kocaeli","Konya","Kütahya","Malatya","Manisa","Mardin","Mersin","Muğla","Muş","Nevşehir","Niğde","Ordu","Osmaniye","Rize","Sakarya","Samsun","Şanlıurfa","Siirt","Sinop","Sivas","Şırnak","Tekirdağ","Tokat","Trabzon","Tunceli","Uşak","Van","Yalova","Yozgat","Zonguldak"];
 const MESLEKLER=["Öğrenci","Öğretmen","Çalışan","Emekli","Diğer"];
 let secMeslek="";
+let MOD="kayit"; // "kayit" = hesap oluştur, "giris" = giriş yap, "duzenle" = profili düzenle
 
 function renderGiris(){
-  const p=PROFIL||{};
+  const p=(PROFIL&&!PROFIL.misafir)?PROFIL:{};
   $("gIl").innerHTML=`<option value="">İl seç</option>`+ILLER.map(il=>`<option ${p.il===il?"selected":""}>${il}</option>`).join("");
   $("gAd").value=p.ad||"";
   $("gSoyad").value=p.soyad||"";
   secMeslek=p.meslek?(MESLEKLER.includes(p.meslek)?p.meslek:"Diğer"):"";
   $("gDiger").value=(p.meslek&&!MESLEKLER.includes(p.meslek))?p.meslek:"";
   meslekCiz();
-  const duzenle=!!(PROFIL&&!PROFIL.misafir);
-  $("gTitle").textContent=duzenle?"Profilini düzenle":"Seni tanıyalım";
-  $("gBtn").textContent=duzenle?"Kaydet":"Başla";
-  $("gSkip").style.display=duzenle?"none":"block";
+  $("gProfil").style.display=MOD==="giris"?"none":"block";
+  $("gHesap").style.display=MOD==="duzenle"?"none":"block";
+  $("gTitle").textContent={kayit:"Seni tanıyalım",giris:"Tekrar hoş geldin",duzenle:"Profilini düzenle"}[MOD];
+  $("gBtn").textContent={kayit:"Hesap oluştur",giris:"Giriş yap",duzenle:"Kaydet"}[MOD];
+  $("gToggle").textContent=MOD==="giris"?"Hesabın yok mu? Hesap oluştur":"Zaten hesabın var mı? Giriş yap";
+  $("gToggle").style.display=MOD==="duzenle"?"none":"block";
+  $("gSkip").style.display=MOD==="duzenle"?"none":"block";
   $("gErr").textContent="";
 }
+function modDegistir(){MOD=MOD==="giris"?"kayit":"giris";renderGiris()}
+function profilDuzenle(){MOD="duzenle";go("giris")}
 function meslekCiz(){
   $("gMeslek").innerHTML=`<option value="">Mesleğinizi belirtiniz</option>`+MESLEKLER.map(m=>`<option ${secMeslek===m?"selected":""}>${m}</option>`).join("");
   $("gDiger").style.display=secMeslek==="Diğer"?"block":"none";
 }
 function meslekSec(m){secMeslek=m;meslekCiz();if(m==="Diğer")$("gDiger").focus()}
-function girisYap(){
+
+// Firebase'in İngilizce hata kodlarını Türkçe mesaja çevirir
+function hataMesaji(e){
+  return {
+    "auth/email-already-in-use":"Bu e-posta ile zaten bir hesap var. Giriş yapmayı dene.",
+    "auth/invalid-email":"E-posta adresi geçerli görünmüyor.",
+    "auth/weak-password":"Şifre en az 6 karakter olmalı.",
+    "auth/invalid-credential":"E-posta ya da şifre hatalı.",
+    "auth/wrong-password":"E-posta ya da şifre hatalı.",
+    "auth/user-not-found":"Bu e-postayla bir hesap bulunamadı.",
+    "auth/too-many-requests":"Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.",
+    "auth/network-request-failed":"İnternet bağlantısı yok gibi görünüyor.",
+    "auth/unauthorized-domain":"Bu adres Firebase'te izinli değil. Sayfayı localhost ya da GitHub Pages linkinden aç.",
+    "auth/operation-not-supported-in-this-environment":"Dosyayı çift tıklayarak açınca giriş çalışmaz. Live Server ya da GitHub Pages linkini kullan."
+  }[e.code]||("Bir sorun oluştu: "+e.message);
+}
+function profilFormu(){
   const ad=$("gAd").value.trim(), soyad=$("gSoyad").value.trim(), il=$("gIl").value;
-  if(!ad||!soyad||!il){$("gErr").textContent="Lütfen ad, soyad ve ilini doldur.";return}
+  if(!ad||!soyad||!il){$("gErr").textContent="Lütfen ad, soyad ve ilini doldur.";return null}
   const meslek=secMeslek==="Diğer"?$("gDiger").value.trim():secMeslek;
-  const yeni=!PROFIL||PROFIL.misafir;
-  PROFIL={ad,soyad,il,meslek};
-  localStorage.setItem("profil",JSON.stringify(PROFIL));
-  go(yeni?"lib":"profil");
-  toast(yeni?`👋 Hoş geldin ${ad}!`:"✓ Profilin güncellendi.");
+  return {ad,soyad,il,meslek};
+}
+async function girisYap(){
+  const btn=$("gBtn"), eski=btn.textContent;
+  const eposta=$("gEposta").value.trim(), sifre=$("gSifre").value;
+  $("gErr").textContent="";
+  try{
+    if(MOD==="duzenle"){
+      const p=profilFormu(); if(!p)return;
+      if(!auth.currentUser){MOD="giris";renderGiris();$("gErr").textContent="Oturumun kapanmış görünüyor. Lütfen tekrar giriş yap.";return}
+      btn.disabled=true; btn.textContent="Kaydediliyor…";
+      await db.collection("kullanicilar").doc(auth.currentUser.uid).set(p);
+      PROFIL=p; localStorage.setItem("profil",JSON.stringify(PROFIL));
+      go("profil"); toast("✓ Profilin güncellendi.");
+      return;
+    }
+    if(!eposta||!sifre){$("gErr").textContent="Lütfen e-posta ve şifreni yaz.";return}
+    if(MOD==="kayit"){
+      const p=profilFormu(); if(!p)return;
+      btn.disabled=true; btn.textContent="Hesap oluşturuluyor…";
+      const k=await auth.createUserWithEmailAndPassword(eposta,sifre);
+      await db.collection("kullanicilar").doc(k.user.uid).set(p);
+      PROFIL=p;
+    }else{
+      btn.disabled=true; btn.textContent="Giriş yapılıyor…";
+      const k=await auth.signInWithEmailAndPassword(eposta,sifre);
+      const d=await db.collection("kullanicilar").doc(k.user.uid).get();
+      PROFIL=d.exists?d.data():{ad:eposta.split("@")[0],soyad:"",il:"",meslek:""};
+    }
+    localStorage.setItem("profil",JSON.stringify(PROFIL));
+    $("gSifre").value="";
+    go("lib"); toast(`👋 Hoş geldin ${PROFIL.ad}!`);
+  }catch(e){
+    $("gErr").textContent=hataMesaji(e);
+  }finally{
+    btn.disabled=false; if(btn.textContent.endsWith("…"))btn.textContent=eski;
+  }
+}
+async function cikisYap(){
+  await auth.signOut();
+  // bu cihazdaki kişisel veriler silinir; bir sonraki kişi temiz başlar
+  ["profil","yorumlar","cizgiler","sonSatir","halkalar","bulusma"].forEach(k=>localStorage.removeItem(k));
+  location.reload();
 }
 function misafir(){
   PROFIL={ad:"Misafir",soyad:"",il:"",meslek:"",misafir:true};
@@ -578,6 +662,7 @@ function renderProfil(){
   $("pAd").textContent=p.misafir?"Misafir":`${p.ad} ${p.soyad}`;
   $("pSub").textContent=p.misafir?"Henüz giriş yapmadın":[p.il,p.meslek,aktifHalka()&&aktifHalka()+" üyesi"].filter(Boolean).join(" · ");
   $("pEdit").style.display=p.misafir?"none":"block";
+  $("pOut").style.display=p.misafir?"none":"block";
   if(p.misafir){
     $("pUl").textContent=0; $("pCm").textContent=0; $("pAta").textContent=0;
     $("pNotes").innerHTML=`<div class="guest"><div class="gi">📖</div><b>Kitap okumak için önce giriş yapın</b>
@@ -770,6 +855,18 @@ let tt;function toast(h,k){const t=$("toast");t.className="";t.innerHTML=h;if(k)
 /* canlı okuyucu sayısı */
 setInterval(()=>{$("live").textContent=(5+Math.floor(Math.random()*4))+" kişi bu sayfada"},4000);
 go(PROFIL?"lib":"giris");
+// Firebase oturumu: hesabı olan biri giriş yapmış mı?
+auth.onAuthStateChanged(async user=>{
+  if(user){
+    if(!PROFIL||PROFIL.misafir){
+      const d=await db.collection("kullanicilar").doc(user.uid).get();
+      if(d.exists){PROFIL=d.data();localStorage.setItem("profil",JSON.stringify(PROFIL));go("lib")}
+    }
+  }else if(PROFIL&&!PROFIL.misafir){
+    // eski (hesapsız) kayıt varsa: hesap oluşturması ya da giriş yapması istenir
+    PROFIL=null; localStorage.removeItem("profil"); MOD="kayit"; go("giris");
+  }
+});
 </script>
 </body>
 </html>
