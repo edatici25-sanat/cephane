@@ -171,6 +171,12 @@ textarea:focus{outline:none;border-color:var(--me)}
 .onay b{display:block;font-family:var(--serif);font-size:18px;margin-top:6px}
 .onay small{display:block;font-size:13px;color:var(--muted);margin-top:6px;line-height:1.45}
 .btn.tehlike,body.koyu .btn.tehlike{background:var(--ata);border-color:var(--ata);color:#fff}
+/* Kitaplar: 24 ciltlik arşiv bağlantıları */
+.arsivnot{font-size:12.5px;color:var(--muted);line-height:1.5;margin:-4px 0 12px}
+.ciltler{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.cilt{aspect-ratio:3/4;border-radius:3px 7px 7px 3px;background:linear-gradient(160deg,#4a3a24,#2a2318);color:#f1e6cf;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;box-shadow:1px 2px 5px rgba(0,0,0,.18)}
+.cilt b{font-family:var(--serif);font-size:18px;font-weight:600;line-height:1}
+.cilt small{font-size:8px;letter-spacing:1px;opacity:.7;margin-top:3px}
 .mine-h .ayril{margin-left:8px;font-size:15px;line-height:1;opacity:.55;padding:0 2px}
 .mine-h .ayril:hover{opacity:1}
 .mine-h button.on{background:#f8f2e4;color:#2a2318}
@@ -358,7 +364,7 @@ body.koyu .invite .lnk{background:var(--kutu);border-color:#2f4a3a;color:var(--i
         <div class="kick" id="hello"></div>
     <div class="brand">Cep<span>(Hane)</span></div>
     <div class="facts">
-      <div class="fact"><b>3.997</b><small>kitabı okuduğu tespit edildi</small></div>
+
       <div class="fact"><b>24 cilt</b><small>altını çizdiği satırlar ve kenar notları (Anıtkabir Derneği)</small></div>
     </div>
   </div>
@@ -366,9 +372,9 @@ body.koyu .invite .lnk{background:var(--kutu);border-color:#2f4a3a;color:var(--i
   <div class="sec">
     <h3 id="contTitle">Kaldığın yerden devam et</h3>
     <div class="cont" onclick="resume()">
-      <div class="cover" style="background:linear-gradient(160deg,#7a2a1e,#3e150f);width:52px;height:74px;font-size:8.5px">Meseleler<br>Vasıtasile<br>Yurtdaşlık</div>
+      <div class="cover" id="contKapak" style="background:linear-gradient(160deg,#7a2a1e,#3e150f);width:52px;height:74px;font-size:8.5px">Meseleler<br>Vasıtasile<br>Yurtdaşlık</div>
       <div class="bd">
-        <b>Meseleler Vasıtasile Yurtdaşlık</b>
+        <b id="contAd">Meseleler Vasıtasile Yurtdaşlık</b>
         <div class="last" id="lastLine"></div>
         <div class="prog"><i id="lastBar" style="width:0%"></i></div>
         <div class="progl"><span id="lastPct">%0 okundu</span><span id="lastGo">Başla ›</span></div>
@@ -416,14 +422,17 @@ body.koyu .invite .lnk{background:var(--kutu);border-color:#2f4a3a;color:var(--i
         <div class="pills"><span class="pill r">✒ 3 Ata işareti</span><span class="pill y">💬 <span id="ccount">0</span> yorum</span></div>
       </div>
     </button>
-    <div class="book lock">
-      <div class="cover" style="background:linear-gradient(160deg,#41566b,#1f2b38)">Tarih</div>
-      <div class="meta"><b>Tarih kitapları</b><small>Arşivden aktarılacak</small><div class="pills"><span class="pill g">Yakında</span></div></div>
-    </div>
-    <div class="book lock">
-      <div class="cover" style="background:linear-gradient(160deg,#5a6b3a,#2c3620)">Edebiyat</div>
-      <div class="meta"><b>Edebiyat ve dil</b><small>Arşivden aktarılacak</small><div class="pills"><span class="pill g">Yakında</span></div></div>
-    </div>
+        <button class="book" onclick="openBook('ilkmektep')">
+      <div class="cover" style="background:linear-gradient(160deg,#2f4a5a,#16252e)">İlkmektep<br>Müfredat<br>Programı</div>
+      <div class="meta">
+        <b>İlkmektep Müfredat Programı</b>
+        <small>Maarif Vekâleti, 1930 · ilkokulun amacı ve yurttaşlık</small>
+        <div class="pills"><span class="pill r">✒ 7 Ata işareti</span><span class="pill y">💬 <span id="ccount2">0</span> yorum</span></div>
+      </div>
+    </button>
+    <h3 style="margin-top:24px">Arşivin tamamı · 24 cilt</h3>
+    <p class="arsivnot">Anıtkabir Derneği'nin "Atatürk'ün Okuduğu Kitaplar" serisi. Her cilt derneğin kendi sitesinde PDF olarak açılır ↗</p>
+    <div class="ciltler" id="ciltler"></div>
   </div>
 </section>
 
@@ -514,7 +523,7 @@ body.koyu .invite .lnk{background:var(--kutu);border-color:#2f4a3a;color:var(--i
   <div class="bar">
     <div class="r1">
       <button class="back" onclick="go('lib')" aria-label="Geri">‹</button>
-      <div class="tt"><b>Meseleler Vasıtasile Yurtdaşlık</b><small class="anaHalkaAd">Bilecik Okuma Halkası</small></div>
+  <div class="tt"><b id="okuAd">Meseleler Vasıtasile Yurtdaşlık</b><small class="anaHalkaAd">Bilecik Okuma Halkası</small></div>
       <div class="live" id="live">6 kişi bu sayfada</div>
     </div>
     <div class="layers">
@@ -570,8 +579,8 @@ const db = firebase.firestore();
    Metin ve Atatürk'ün işaretleri: Atatürk'ün Okuduğu Kitaplar, Anıtkabir Derneği Yay. (2001),
    "Meseleler Vasıtasile Yurtdaşlık (I)", Sayfa 1 ve 3 tıpkıbasımı.
    o = orijinal yazım, m = günümüz Türkçesi (uygulama ekibinin sadeleştirmesi) */
-const SRC="Atatürk'ün Okuduğu Kitaplar, Anıtkabir Derneği Yay., 2001 · Meseleler Vasıtasile Yurtdaşlık (I), s. 1 ve 3";
-const B=[
+const M_SRC="Atatürk'ün Okuduğu Kitaplar, Anıtkabir Derneği Yay., 2001 · Meseleler Vasıtasile Yurtdaşlık (I), s. 1 ve 3";
+const M_B=[
  {k:"pg",o:"Sayfa : 1",m:"Sayfa 1"},
  {k:"ttl",o:"MESELELER VASITASİLE YURTDAŞLIK",m:"PROBLEMLERLE YURTTAŞLIK"},
  {k:"hd",s:[{o:"Birinci bahis",m:"Birinci bölüm"}],nosel:true},
@@ -588,8 +597,49 @@ const B=[
  {k:"p",s:[{o:"Talimat III.- (1) Hükümet tarafından eyi organize edilmiş",m:"Görev 3: (1) Devlet tarafından iyi düzenlenmiş"},
    {o:"communitede yaşamanın faidelerinin bir kısmından bir liste yapınız ve sınıfta münakaşa etmek üzere hazırlanınız.",m:"bir toplulukta yaşamanın faydalarından bazılarını listeleyin ve sınıfta tartışmaya hazırlanın."}]}
 ];
-const ATA={"3-0":{m:null,c:143},"10-1":{m:null,c:198}};
-const BR=[6,10]; // Atatürk'ün kenar çizgisiyle işaretlediği bölüm (blok 6–10)
+const M_ATA={"3-0":{m:null,c:143},"10-1":{m:null,c:198}};
+const M_BR=[6,10]; // Atatürk'ün kenar çizgisiyle işaretlediği bölüm (blok 6–10)
+/* İkinci kitap: İlkmektep Müfredat Programı (T.C. Maarif Vekâleti, 1930), Sayfa 3 ve 86 tıpkıbasımı.
+   Atatürk'ün altını çizdiği satırlar ATA içinde; günümüz Türkçesi (m) uygulama ekibinin sadeleştirmesi */
+const I_SRC="Atatürk'ün Okuduğu Kitaplar, Anıtkabir Derneği Yay., 2001 · İlkmektep Müfredat Programı (Maarif Vekâleti, 1930), s. 3 ve 86";
+const I_B=[
+ {k:"pg",o:"Sayfa : 3",m:"Sayfa 3"},
+ {k:"ttl",o:"MUKADDEME",m:"ÖNSÖZ"},
+ {k:"p",s:[{o:"İlkmektebin başlıca maksadı, genç nesli muhitine faal bir halde intıbak ettirmek suretile eyi vatandaşlar yetiştirmektir.",m:"İlkokulun asıl amacı, genç kuşağı çevresine etkin biçimde uyum sağlatarak iyi yurttaşlar yetiştirmektir."},
+   {o:"Bu maksadın lâyıkile husulünü temin için mevcut ilk tahsil programının tadiline lüzum görülmüştür.",m:"Bu amaca layıkıyla ulaşmak için mevcut ilköğretim programını değiştirmek gerekli görülmüştür."},
+   {o:"Yeni programın tertibine esas olan fikirler şunlardır:",m:"Yeni programın hazırlanmasına temel olan düşünceler şunlardır:"}]},
+ {k:"p",s:[{o:"1.— 1924 tadilâtile beş seneye indirilmiş olan İlkmekteplerin tahsil müddeti, yeni programda iki devreye taksim edilmiştir.",m:"1. 1924 değişikliğiyle beş yıla indirilen ilkokul öğrenim süresi, yeni programda iki döneme ayrılmıştır."},
+   {o:"İlk üç sene birinci devre son iki sene ikinci devredir.",m:"İlk üç yıl birinci dönem, son iki yıl ikinci dönemdir."}]},
+ {k:"p",s:[{o:"2.— Eski programlarda bütün sınıflarda dersler biribirlerinden tamamen müstakil ayrı ayrı bahislermiş gibi gösterilmiş, aralarındaki rabıta ve münasebetlere okadar dikkat edilmemiştir.",m:"2. Eski programlarda bütün sınıflarda dersler birbirinden tamamen bağımsız, ayrı ayrı konularmış gibi gösterilmiş; aralarındaki bağa ve ilişkilere pek dikkat edilmemiştir."},
+   {o:"Yeni programlarda malûmat arasında münasebetlere pek ziyade ehemmiyet verilmiştir.",m:"Yeni programlarda bilgiler arasındaki ilişkilere çok büyük önem verilmiştir."},
+   {o:"Hususile birinci devrede bütün derslerin hayat ve cemiyet mihveri etrafında ve «toplu» olarak tedrisi esası kabul edilmiştir.",m:"Özellikle birinci dönemde bütün derslerin hayat ve toplum ekseni etrafında, «bir bütün» olarak öğretilmesi ilkesi benimsenmiştir."},
+   {o:"Bunun için eski programlarda «tabiat tetkiki», «musahabat», «tarih» ve «coğrafya» dersleri ayrı ayrı gösterilmiş olduğu halde yeni programda bunlar, birinci devrede, «Hayatbilgisi» namı altında cemedilmiştir.",m:"Bu yüzden eski programlarda «doğa incelemesi», «sohbet», «tarih» ve «coğrafya» dersleri ayrı ayrı gösterilmişken, yeni programda bunlar birinci dönemde «Hayat Bilgisi» adı altında birleştirilmiştir."},
+   {o:"Bu ders bütün tedrisatın âdeta belkemiği olacak ve diğer dersler daima buna istinat edecektir.",m:"Bu ders bütün öğretimin adeta belkemiği olacak, diğer dersler de her zaman ona dayanacaktır."},
+   {o:"Hernekadar lisan ve hesap dersleri ile elişleri-resim dersi için ayrıca saatler tahsis edilmiş ise de bu daha ziyade o derslerin tedrisinde ittiba edilecek tedrici nizamı göstermek maksadile yapılmıştır.",m:"Dil ve hesap dersleriyle el işi-resim dersine ayrıca saatler ayrılmış olsa da bu, daha çok o derslerin öğretiminde izlenecek aşamalı düzeni göstermek için yapılmıştır."}]},
+ {k:"pg",o:"Sayfa : 86",m:"Sayfa 86"},
+ {k:"p",s:[{o:"5 — Hükûmet makinesi nasıl işler?",m:"5. Devlet mekanizması nasıl işler?"},
+   {o:"İntihap. Meb'usluk, Büyük Millet Meclisi, Meclisin başlıca vazifesi: Kanun yapmak.",m:"Seçim. Milletvekilliği, Büyük Millet Meclisi; Meclisin başlıca görevi: Kanun yapmak."},
+   {o:"Kanunlar milletin ve devletin hayatını tanzim eden umumî kaidelerdir.",m:"Kanunlar, milletin ve devletin hayatını düzenleyen genel kurallardır."},
+   {o:"Kanunlara itaat vazifedir.",m:"Kanunlara uymak bir görevdir."},
+   {o:"Türkiyede hâkimiyet mutlak surette milletindir ve millet bu hakkı kendisini temsil eden Büyük Millet Meclisi vasıtasile kullanır.",m:"Türkiye'de egemenlik kayıtsız şartsız milletindir; millet bu hakkını kendisini temsil eden Büyük Millet Meclisi aracılığıyla kullanır."},
+   {o:"Meclis hükûmeti kontrol eder.",m:"Meclis hükümeti denetler."},
+   {o:"Reisicümhur. Reisicümhurun vazife ve selâhiyetleri. Reisicümhurun hizmet müddeti.",m:"Cumhurbaşkanı. Cumhurbaşkanının görev ve yetkileri. Cumhurbaşkanının görev süresi."}]}
+];
+const I_ATA={"4-1":{m:null,c:87},"4-2":{m:null,c:132},"4-3":{m:null,c:64},"4-4":{m:null,c:95},"6-2":{m:null,c:121},"6-3":{m:null,c:76},"6-4":{m:null,c:154}};
+
+/* ---------- Kitaplar ----------
+   Her kitap: ad, kaynak (SRC), metin (B), Atatürk'ün altını çizdikleri (ATA),
+   kenar çizgisi (BR; yoksa [-1,-1]) ve kenar çizgisinin açıklaması (brNot) */
+const KITAPLAR={
+  meseleler:{ad:"Meseleler Vasıtasile Yurtdaşlık",SRC:M_SRC,B:M_B,ATA:M_ATA,BR:M_BR,ilk:"3-0",
+    kapak:"linear-gradient(160deg,#7a2a1e,#3e150f)",kapakYazi:"Meseleler<br>Vasıtasile<br>Yurtdaşlık",
+    brNot:'"Mesele (1)" alıştırmasının tamamını kenardan işaretlemiş.'},
+  ilkmektep:{ad:"İlkmektep Müfredat Programı",SRC:I_SRC,B:I_B,ATA:I_ATA,BR:[-1,-1],brNot:"",ilk:"2-0",
+    kapak:"linear-gradient(160deg,#2f4a5a,#16252e)",kapakYazi:"İlkmektep<br>Müfredat<br>Programı"}
+};
+let KITAP="meseleler", B=M_B, ATA=M_ATA, BR=M_BR, SRC=M_SRC; // şu an açık olan kitap
+// Başka kitaplarda altını çizdiğin satırları ayırmak için: "ilkmektep:6-4" gibi
+const kid=sid=>KITAP==="meseleler"?sid:KITAP+":"+sid;
 const inBR=sid=>{const b=+blk(sid);return b>=BR[0]&&b<=BR[1]};
 const U={
  "Zeynep K.":{c:"#c9a24f",s:"öğretmen adayı"},
@@ -608,6 +658,11 @@ const SEED=[
  {sid:"9-0",u:"Zeynep K.",t:"Benim listemde ilk sırada sinema değil internet olurdu :)",l:33},
  {sid:"10-1",u:"Hüseyin Amca",t:"Kırk yıl öğretmenlik yaptım. Bu soruyu sınıfta sorduğumda cevabı hep birlikte bulurduk.",l:12},
  {sid:"10-1",u:"Zeynep K.",t:"Halkamız tam olarak bu: toplulukta yaşamanın faydasını birlikte konuşmak.",l:41},
+ // İlkmektep Müfredat Programı'na örnek yorumlar
+ {kitap:"ilkmektep",sid:"4-2",u:"Hüseyin Amca",t:"Hayat Bilgisi dersini ilk ben okuttum köyde. Dersi hayatın içinden anlatmak buymuş.",l:88},
+ {kitap:"ilkmektep",sid:"4-2",u:"Elif Ö.",t:"«Toplu» öğretim fikri bugünkü proje tabanlı öğrenmenin ta kendisi.",l:47},
+ {kitap:"ilkmektep",sid:"6-4",u:"Can",t:"Bunu ilkokulda ezberlemiştik, burada Atatürk'ün kendi altını çizdiğini görmek bambaşka.",l:63},
+ {kitap:"ilkmektep",sid:"2-0",u:"Zeynep K.",t:"Öğretmen adayı olarak: amaç bilgi değil, iyi yurttaş yetiştirmek. Hâlâ geçerli.",l:39},
 ];
 let UZAK=[];   // Firestore'dan gelen gerçek yorumlar
 let C=[];      // ekranda gösterilen tüm yorumlar = SEED + UZAK
@@ -615,8 +670,10 @@ let BEGEN=new Set(JSON.parse(localStorage.getItem("begeniler")||"[]")); // beğe
 const MYUL=new Set();
 const L={ata:true,com:true,me:true};
 let LANG="o";
-let LAST=null; // henüz okumaya başlamadıysan
-const txt=sid=>{const[b,i]=sid.split("-").map(Number);return B[b].s[i][LANG]};
+let LAST=null; // son açtığın kitapta kaldığın satır (henüz okumaya başlamadıysan boş)
+let SONKITAP="meseleler"; // en son açtığın kitap
+let SONSATIR={};          // her kitapta kaldığın satır: {meseleler:"3-0", ilkmektep:"6-4"}
+const txt=(sid,kt=KITAP)=>{const[b,i]=sid.split("-").map(Number);return KITAPLAR[kt].B[b].s[i][LANG]};
 const blk=sid=>sid.split("-")[0];
 function setLang(l,b){LANG=l;document.querySelectorAll(".lg").forEach(x=>x.classList.toggle("on",x===b));render();if($("sheet").classList.contains("on"))drawSheet()}
 /* ---------- Profil ve giriş ---------- */
@@ -783,7 +840,8 @@ function gorunumCiz(){
 function kaydet(){
   localStorage.setItem("begeniler", JSON.stringify([...BEGEN]));
   localStorage.setItem("cizgiler", JSON.stringify([...MYUL]));
-  if (LAST) localStorage.setItem("sonSatir", LAST);
+  localStorage.setItem("sonKitap", SONKITAP);
+  localStorage.setItem("sonSatirlar", JSON.stringify(SONSATIR));
   localStorage.setItem("halkalar", JSON.stringify(MYH));
   localStorage.setItem("bulusma", JSON.stringify([...GIDIYOR]));
   localStorage.setItem("halkaBilgi", JSON.stringify(HBILGI));
@@ -793,7 +851,10 @@ function yukle(){
   const c = localStorage.getItem("cizgiler");
   if (c) { MYUL.clear(); JSON.parse(c).forEach(sid => MYUL.add(sid)); }
   const s = localStorage.getItem("sonSatir");
-  if (s) LAST = s;
+  SONSATIR = JSON.parse(localStorage.getItem("sonSatirlar") || "{}");
+  if (s && !SONSATIR.meseleler) SONSATIR.meseleler = s;   // eski kayıttan gelen satır
+  SONKITAP = localStorage.getItem("sonKitap") || "meseleler";
+  LAST = SONSATIR[SONKITAP] || null;
   const p = localStorage.getItem("profil");
   if (p) PROFIL = JSON.parse(p);
   const h = localStorage.getItem("halkalar");
@@ -812,7 +873,9 @@ function renk(ad){let h=0;for(const ch of ad)h=(h*31+ch.charCodeAt(0))%997;retur
 function kisi(c){return c.mine?U["Sen"]:(U[c.u]||{c:renk(c.u),s:c.il||""})}
 function yorumlariBirlestir(){
   const benimUid=auth.currentUser?auth.currentUser.uid:null;
-  C=[...SEED.map((c,i)=>({...c,id:"s"+i})), ...UZAK.map(c=>({...c,mine:c.uid===benimUid}))];
+  // Sadece açık kitabın yorumları. Kitap alanı olmayan eski yorumlar Meseleler sayılır
+  C=[...SEED.map((c,i)=>({...c,id:"s"+i})).filter(c=>(c.kitap||"meseleler")===KITAP),
+     ...UZAK.filter(c=>c.kitap===KITAP).map(c=>({...c,mine:c.uid===benimUid}))];
   C.forEach(c=>{c.liked=BEGEN.has(c.id); c.l=(c.l0||0)+(c.liked?1:0)});
 }
 function yenile(){
@@ -824,7 +887,7 @@ function yenile(){
 // Firestore'daki yorumları canlı dinle: biri yorum yazınca herkesin ekranı güncellenir
 function yorumlariDinle(){
   db.collection("yorumlar").orderBy("ts").onSnapshot(snap=>{
-    UZAK=snap.docs.map(d=>{const v=d.data();return{id:"f_"+d.id,fid:d.id,sid:v.sid,uid:v.uid,u:v.ad,il:v.il||"",t:v.t,l0:0}});
+    UZAK=snap.docs.map(d=>{const v=d.data();return{id:"f_"+d.id,fid:d.id,sid:v.sid,kitap:v.kitap||"meseleler",uid:v.uid,u:v.ad,il:v.il||"",t:v.t,l0:0}});
     yorumlariBirlestir(); yenile();
   },e=>console.warn("Yorumlar okunamadı:",e));
 }
@@ -865,11 +928,17 @@ function go(id){
   if(id==="halka")renderHalka();
   if(id==="giris")renderGiris();
 }
-function openBook(){go("read");render()}
+function openBook(id="meseleler"){
+  KITAP=id; ({B,ATA,BR,SRC}=KITAPLAR[id]);   // açılan kitabın verilerine geç
+  SONKITAP=id; LAST=SONSATIR[id]||null; kaydet(); // ana sayfadaki "kaldığın yer" bu kitaba geçer
+  yorumlariBirlestir();
+  $("okuAd").textContent=KITAPLAR[id].ad;
+  go("read");render();
+}
 function tog(b){L[b.dataset.l]=!L[b.dataset.l];b.classList.toggle("on",L[b.dataset.l]);render()}
 
 function resume(){
-  openBook();
+  openBook(SONKITAP);
   if(!LAST)return;
   const p=$("b"+blk(LAST));
   p.scrollIntoView({behavior:"smooth"});
@@ -887,10 +956,15 @@ function renderLib(){
   $("libUser").style.display=misafirMi()?"none":"block";
   $("libGuest").style.display=misafirMi()?"block":"none";
   $("hello").textContent=(PROFIL&&!PROFIL.misafir)?`Merhaba ${PROFIL.ad} 👋`:"Hoş geldin 👋";
-  $("lastLine").textContent="“"+txt(LAST||"3-0")+"”";
+  const sk=KITAPLAR[SONKITAP];
+  $("contAd").textContent=sk.ad; $("contKapak").innerHTML=sk.kapakYazi; $("contKapak").style.background=sk.kapak;
+  $("lastLine").textContent="“"+txt(LAST||sk.ilk,SONKITAP)+"”";
   const names=["Zeynep K.","Ayşe Teyze","Can","Elif Ö.","Hüseyin Amca","Mert A."];
   $("avs").innerHTML=names.map(n=>`<div class="av" style="background:${U[n].c}">${ini(n)}</div>`).join("")+`<span>+12 üye · her yaştan okur</span>`;
-  $("ccount").textContent=C.length;
+  // Kitaplar sayfasındaki yorum sayıları, kitap kitap
+  const say=k=>SEED.filter(c=>(c.kitap||"meseleler")===k).length+UZAK.filter(c=>c.kitap===k).length;
+  $("ccount").textContent=say("meseleler");
+  $("ccount2").textContent=say("ilkmektep");
 }
 
 function renderProfil(){
@@ -912,9 +986,9 @@ function renderProfil(){
   const mine=C.filter(c=>c.mine);
   $("pUl").textContent=MYUL.size;
   $("pCm").textContent=mine.length;
-  $("pAta").textContent=[...MYUL].filter(sid=>ATA[sid]).length;
+  $("pAta").textContent=[...MYUL].filter(k=>{const [kt,sid]=k.includes(":")?k.split(":"):["meseleler",k];return KITAPLAR[kt]&&KITAPLAR[kt].ATA[sid]}).length;
   $("pNotes").innerHTML=mine.length?"":`<div class="empty">Henüz notun yok. Kitabı açıp ilk satırının altını çiz ✏️</div>`;
-  $("pNotes").innerHTML+=mine.map(c=>`<div class="cc mine" onclick="openBook();openSheet('${c.sid}')"><div class="bd">${c.t}<div class="q">“${txt(c.sid)}”</div></div><div class="lk">♥ ${c.l}</div></div>`).join("");
+  $("pNotes").innerHTML+=mine.map(c=>`<div class="cc mine" onclick="openBook(KITAP);openSheet('${c.sid}')"><div class="bd">${c.t}<div class="q">“${txt(c.sid)}”</div></div><div class="lk">♥ ${c.l}</div></div>`).join("");
 }
 
 /* ---------- Halka ---------- */
@@ -957,7 +1031,7 @@ function halkaAyrilOnay(i){
   kaydet(); closeSheet(); renderHalka();
   toast(` "${kacis(h)}" halkasından ayrıldın.`);
 }
-function ilerleme(){return LAST?Math.round((+blk(LAST)+1)/B.length*100):0}function yakinHalkalar(){
+function ilerleme(){return LAST?Math.round((+blk(LAST)+1)/KITAPLAR[SONKITAP].B.length*100):0}function yakinHalkalar(){
   const il=kullaniciIli();
   const liste=il?SABLON.map(t=>[t,il]):[[SABLON[0],"Ankara"],[SABLON[1],"İstanbul"],[SABLON[2],"İzmir"],[SABLON[3],"Bilecik"]];
   return liste.map(([t,i])=>{const ad=t.ad(i),on=MYH.includes(ad);
@@ -1131,7 +1205,7 @@ function render(){
 
 /* ---------- Alt panel ---------- */
 let cur=null;
-function openSheet(sid){cur=sid;LAST=sid;kaydet();drawSheet();$("sheet").classList.add("on");$("shade").classList.add("on")}
+function openSheet(sid){cur=sid;LAST=sid;SONSATIR[KITAP]=sid;kaydet();drawSheet();$("sheet").classList.add("on");$("shade").classList.add("on")}
 function closeSheet(){$("sheet").classList.remove("on");$("shade").classList.remove("on")}
 function drawSheet(){
   const sid=cur,a=ATA[sid],tx=txt(sid);
@@ -1189,6 +1263,8 @@ let tt;function toast(h,k){const t=$("toast");t.className="";t.innerHTML=h;if(k)
 /* canlı okuyucu sayısı */
 setInterval(()=>{$("live").textContent=(5+Math.floor(Math.random()*4))+" kişi bu sayfada"},4000);
 gorunumUygula();
+// Kitaplar sayfasındaki 24 cilt: resmî PDF'lere bağlantı (kopya yok, kaynağa yönlendirme)
+$("ciltler").innerHTML=Array.from({length:24},(_,i)=>`<a class="cilt" href="https://www.anitkabir.com.tr/Files/Kitaplar/Ataturkun-Okudugu-Kitaplar-Cilt-${i+1}.pdf" target="_blank" rel="noopener"><b>${i+1}</b><small>CİLT</small></a>`).join("");
 go(PROFIL?"lib":"giris");
 davetKontrol();
 yorumlariDinle();
