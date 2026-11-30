@@ -150,9 +150,9 @@ textarea:focus{outline:none;border-color:var(--me)}
 #toast .m{font-family:var(--hand);font-size:30px;line-height:1}
 .tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;background:#fffaf0;border-top:1px solid var(--line);z-index:15;padding:6px 0}
 .tabs button{flex:1;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted)}
-.tabs button span{font-size:20px;opacity:.5}
+.tabs button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tabs button.on{color:var(--ink)}
-.tabs button.on span{opacity:1}
+.tabs button.on svg{stroke-width:2.2}
 .stats{display:flex;gap:8px}
 .stats div{flex:1;background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:12px 6px;text-align:center}
 .stats b{display:block;font-family:var(--serif);font-size:24px}
@@ -160,14 +160,14 @@ textarea:focus{outline:none;border-color:var(--me)}
 .kick{font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;opacity:.7;position:relative;z-index:1}
 .mine-h{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;position:relative;z-index:1}
 .mine-h button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#f8f2e4;border-radius:20px;padding:5px 11px;font-size:12px;font-weight:600}
-.mine-h button.on{background:#f8f2e4;color:var(--ink)}
+.mine-h button.on{background:#f8f2e4;color:#2a2318}
 .meet{display:flex;gap:12px;background:var(--paper2);border:1px solid var(--line);border-radius:16px;padding:12px}
 .when{width:58px;border-radius:12px;background:var(--ata);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 0;flex-shrink:0}
 .when b{font-size:10.5px;letter-spacing:1px}.when span{font-family:var(--serif);font-size:24px;font-weight:600;line-height:1.1}.when small{font-size:9.5px;letter-spacing:1px}
 .meet .bd{flex:1;min-width:0}.meet .bd b{font-size:14.5px;display:block}.meet .bd small{font-size:12px;color:var(--muted);display:block;margin-top:2px;line-height:1.4}
 .meet .avs{margin-top:8px}.meet .av{width:24px;height:24px;font-size:9.5px}
 .bigbtn{width:100%;margin-top:10px;border:none;background:var(--ink);color:#fff;border-radius:12px;padding:12px;font-size:14px;font-weight:700}
-.bigbtn.on{background:#2fa866}
+.bigbtn.on{background:#c4a27c;color:#3d2e1c}
 .mem{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #efe6d2}
 .mem .av{margin:0;border:none;width:34px;height:34px;flex-shrink:0}
 .mem .bd{flex:1;min-width:0}
@@ -176,11 +176,16 @@ textarea:focus{outline:none;border-color:var(--me)}
 .mem .pbar i{display:block;height:100%;border-radius:4px}
 .mem .pc{font-size:12px;font-weight:700;color:var(--muted);width:38px;text-align:right}
 .mem.me .nm{color:var(--me)}
+/* Üyeler: kompakt özet satırı */
+.uozet{display:flex;align-items:center;gap:12px;background:var(--paper2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;margin-bottom:4px}
+.yigin{display:flex;padding-left:6px}
+.uozet .bd{flex:1;min-width:0}.uozet b{display:block;font-size:14px}.uozet small{font-size:12px;color:var(--muted)}
+.uozet .ok{font-size:12px;font-weight:600;color:var(--muted)}
 .nh{display:flex;gap:12px;align-items:center;background:var(--paper2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
 .nh .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex-shrink:0}
 .nh .bd{flex:1;min-width:0}.nh b{font-size:14px;display:block}.nh small{font-size:12px;color:var(--muted);display:block;margin-top:2px;line-height:1.35}
 .nh button{border:1.5px solid var(--ink);background:none;border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap}
-.nh button.on{border-color:#2fa866;background:#2fa866;color:#fff}
+.nh button.on,body.koyu .nh button.on{border-color:#b08f68;background:#c4a27c;color:#3d2e1c}
 .create{display:flex;gap:12px;align-items:center;border:2px dashed #cdbb95;border-radius:16px;padding:14px;cursor:pointer;background:#fbf5e8}
 .create .pl{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:24px;flex-shrink:0}
 .create b{font-size:15px}.create small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.4}
@@ -190,6 +195,7 @@ textarea:focus{outline:none;border-color:var(--me)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:7px 12px;font-size:13px;font-weight:600;color:var(--muted)}
 .chip.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.ibilgi{font-size:13px;margin-top:4px;color:#2c5a42}
 .invite{margin-top:14px;background:#e9f7ef;border:1.5px solid #2fa866;border-radius:14px;padding:14px;text-align:center}
 .invite b{font-size:15px;color:#1d7046}.invite .lnk{font-family:"Courier New",monospace;font-size:15px;margin:10px 0;background:#fff;border-radius:10px;padding:10px;border:1px solid #cfe9da}
 .cont{display:flex;gap:14px;align-items:center;background:var(--paper2);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer}
@@ -273,6 +279,29 @@ body.koyu .s.h1{background:rgba(255,200,60,.18)} body.koyu .s.h2{background:rgba
 body.koyu .nh button{border-color:var(--ink);color:var(--ink)}
 body.koyu .skip{color:var(--muted)}
 body.koyu .lg.on{background:var(--paper2);color:var(--ink)}
+/* Buluşma tarihi: yumuşak bej */
+.when{background:#c4a27c;color:#3d2e1c}
+body.koyu .when{background:#c4a27c;color:#3d2e1c}
+body.koyu .bigbtn.on{background:#c4a27c;border-color:#c4a27c;color:#3d2e1c}
+body.koyu .mem{border-color:var(--line)}
+/* Karanlık modda bildirim: koyu zemin, açık yazı */
+body.koyu #toast{background:#3a332a;color:var(--ink);border:1px solid #4a4134}
+body.koyu #toast.ata{background:var(--ata-bg);border-color:var(--ata)}
+/* Karanlık modda seçim çipleri: seçili olan kırmızı vurguyla ayrılır */
+body.koyu .chip{color:var(--muted)}
+body.koyu .chip.on{background:var(--ata-bg);border-color:var(--ata);color:var(--ata)}
+/* Karanlık modda "halka kuruldu" kutusu */
+body.koyu .invite{background:#17261d;border-color:#2f8a57}
+body.koyu .invite b{color:#7fd3a2} body.koyu .ibilgi{color:#9cc7ad}
+body.koyu .invite .lnk{background:var(--kutu);border-color:#2f4a3a;color:var(--ink)}
+/* Başlıklarda köşede soluk Atatürk portresi (filigran) */
+.hero:after{content:"";position:absolute;top:0;right:0;bottom:0;width:200px;
+  background:url("ata.png") right 10px bottom/auto 170px no-repeat;
+  filter:grayscale(1);opacity:.2;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to left,#000 55%,transparent);mask-image:linear-gradient(to left,#000 55%,transparent)}
+.hero>*{position:relative;z-index:1}
+/* Tüm başlıklar aynı yükseklikte; yazılar alta yaslanır */
+.hero{min-height:210px;display:flex;flex-direction:column;justify-content:flex-end}
 </style>
 </head>
 <body>
@@ -396,7 +425,7 @@ body.koyu .lg.on{background:var(--paper2);color:var(--ink)}
       <button class="bigbtn" onclick="go('giris')">Giriş yap</button></div>
   </div>
     <div id="halkaNone" class="sec">
-    <div class="guest"><div class="gi">🌱</div><b>Henüz bir halkaya katılmadın</b>
+    <div class="guest"><div class="gi">📖</div><b>Henüz bir halkaya katılmadın</b>
     <small>Aşağıdan ilindeki bir halkaya katıl ya da kendi halkanı kur. Katıldığın halka burada görünür.</small></div>
   </div>
   <div id="halkaUser">
@@ -493,10 +522,10 @@ body.koyu .lg.on{background:var(--paper2);color:var(--ink)}
 </div>
 
 <nav class="tabs">
-  <button data-t="lib" class="on" onclick="go('lib')"><span>🏠</span>Ana Sayfa</button>
-  <button data-t="kitaplar" onclick="go('kitaplar')"><span>📖</span>Kitaplar</button>
-  <button data-t="halka" onclick="go('halka')"><span>👥</span>Halka</button>
-  <button data-t="profil" onclick="go('profil')"><span>👤</span>Profil</button>
+  <button data-t="lib" class="on" onclick="go('lib')"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Ana Sayfa</button>
+  <button data-t="kitaplar" onclick="go('kitaplar')"><svg viewBox="0 0 24 24"><path d="M2 5h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>Kitaplar</button>
+  <button data-t="halka" onclick="go('halka')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>Halka</button>
+  <button data-t="profil" onclick="go('profil')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profil</button>
 </nav>
 
 <div id="shade" onclick="closeSheet()"></div>
@@ -547,12 +576,12 @@ const ATA={"3-0":{m:null,c:143},"10-1":{m:null,c:198}};
 const BR=[6,10]; // Atatürk'ün kenar çizgisiyle işaretlediği bölüm (blok 6–10)
 const inBR=sid=>{const b=+blk(sid);return b>=BR[0]&&b<=BR[1]};
 const U={
- "Zeynep K.":{c:"#e0a800",s:"öğretmen adayı"},
- "Mert A.":{c:"#2fa866",s:"üniversite"},
- "Ayşe Teyze":{c:"#d9622b",s:"emekli"},
- "Can":{c:"#9b51e0",s:"lise öğrencisi"},
- "Elif Ö.":{c:"#e0457b",s:"mühendis"},
- "Hüseyin Amca":{c:"#2d9cdb",s:"emekli öğretmen"},
+ "Zeynep K.":{c:"#c9a24f",s:"öğretmen adayı"},
+ "Mert A.":{c:"#6fa27c",s:"üniversite"},
+ "Ayşe Teyze":{c:"#cf8062",s:"emekli"},
+ "Can":{c:"#9a80c2",s:"lise öğrencisi"},
+ "Elif Ö.":{c:"#cc7d98",s:"mühendis"},
+ "Hüseyin Amca":{c:"#6f9cc2",s:"emekli öğretmen"},
  "Sen":{c:"#1f5fbf",s:""}
 };
 const SEED=[
@@ -751,7 +780,7 @@ function yukle(){
   const p = localStorage.getItem("profil");
   if (p) PROFIL = JSON.parse(p);
   const h = localStorage.getItem("halkalar");
-  if (h) MYH = JSON.parse(h);
+  if (h) MYH = [...new Set(JSON.parse(h))]; // aynı halka iki kez kayıtlıysa teke indir
   going = localStorage.getItem("bulusma") === "1";
 }
 yukle();
@@ -759,7 +788,7 @@ yukle();
 // Başkasının yazdığı metni ekrana güvenle basmak için: < > & " ' karakterlerini zararsız hâle getirir
 function kacis(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 // Gerçek kullanıcılar için isimden sabit bir renk üretir
-const RENKLER=["#e0a800","#2fa866","#d9622b","#9b51e0","#e0457b","#2d9cdb","#8a6a00","#c0392b"];
+const RENKLER=["#c9a24f","#6fa27c","#cf8062","#9a80c2","#cc7d98","#6f9cc2","#a8916a","#c47a7a"]; // pastel tonlar
 function renk(ad){let h=0;for(const ch of ad)h=(h*31+ch.charCodeAt(0))%997;return RENKLER[h%RENKLER.length]}
 // Bir yorumun yazarının rengi ve alt yazısı
 function kisi(c){return c.mine?U["Sen"]:(U[c.u]||{c:renk(c.u),s:c.il||""})}
@@ -871,6 +900,7 @@ function renderProfil(){
 }
 
 /* ---------- Halka ---------- */
+let UYE_ACIK=false; // üye listesi açık mı
 const MEM=[{u:"Hüseyin Amca",p:100,w:"kitabı bitirdi"},{u:"Ayşe Teyze",p:80,w:"Talimat III'te"},{u:"Zeynep K.",p:60,w:"Talimat II'de"},{u:"Sen",p:45,w:"Talimat I'de"},{u:"Elif Ö.",p:40,w:"Talimat I'de"},{u:"Can",p:20,w:"Sayfa 1'de"},{u:"Mert A.",p:10,w:"yeni başladı"}];
 /* İle göre halkalar: kullanıcının seçtiği ildeki halkalar listelenir */
 const SABLON=[
@@ -891,7 +921,9 @@ function ekDe(il){
   return "'"+(sert?"t":"d")+(kalin?"a":"e")+"ki";
 }
 function kullaniciIli(){return (PROFIL&&!PROFIL.misafir&&PROFIL.il)?PROFIL.il:""}
-function aktifHalka(){return MYH[0]||""}   // katıldığın ilk halka; yoksa boş
+let AKTIF=localStorage.getItem("aktifHalka")||""; // başlıkta seçilen halka
+function aktifHalka(){return MYH.includes(AKTIF)?AKTIF:(MYH[0]||"")}   // seçtiğin halka; yoksa ilk halkan
+function halkaSec(i){AKTIF=MYH[i];localStorage.setItem("aktifHalka",AKTIF);renderHalka()}
 function ilerleme(){return LAST?Math.round((+blk(LAST)+1)/B.length*100):0}function yakinHalkalar(){
   const il=kullaniciIli();
   const liste=il?SABLON.map(t=>[t,il]):[[SABLON[0],"Ankara"],[SABLON[1],"İstanbul"],[SABLON[2],"İzmir"],[SABLON[3],"Bilecik"]];
@@ -919,19 +951,25 @@ function renderHalka(){
   $("hName").textContent=(g||yok)?"Halkanı bul":aktifHalka();
   $("hSub").textContent=yok?"Henüz bir halkan yok. İlindeki halkalara katıl ya da kendi halkanı kur.":g?"Yakınındaki halkalara göz at; giriş yapınca katılabilir ya da kendi halkanı kurabilirsin.":"18 üye · her yaştan okur · Bu ayın kitabı: Meseleler Vasıtasile Yurtdaşlık";
   document.querySelectorAll(".anaHalkaAd").forEach(e=>e.textContent=aktifHalka()||"Bireysel okuma");
-  $("myHalkas").innerHTML=g?"":MYH.map((h,i)=>`<button class="${i===0?"on":""}">${h}</button>`).join("");
+  $("myHalkas").innerHTML=g?"":MYH.map((h,i)=>`<button class="${h===aktifHalka()?"on":""}" onclick="halkaSec(${i})">${kacis(h)}</button>`).join("");
   const comers=["Hüseyin Amca","Ayşe Teyze","Zeynep K.","Elif Ö.","Can"];
   $("comers").innerHTML=comers.map(n=>`<div class="av" style="background:${U[n].c}">${ini(n)}</div>`).join("")+(going?`<div class="av" style="background:var(--me)">SEN</div>`:"")+`<span>${going?12:11} kişi geliyor</span>`;
   const b=$("joinBtn");b.classList.toggle("on",going);b.textContent=going?"✓ Geliyorsun":"Katılıyorum";
   const benim=MEM.find(m=>m.u==="Sen");
   benim.p=ilerleme(); benim.w=LAST?"kitabı okuyor":"yeni katıldı";
-  $("members").innerHTML=MEM.map(m=>{const u=U[m.u],me=m.u==="Sen";
+ // Kapalıyken tek satır özet; dokununca tüm liste açılır
+  const ozet=`<div class="uozet" onclick="UYE_ACIK=!UYE_ACIK;renderHalka()">
+    <div class="yigin">${MEM.slice(0,5).map(m=>`<div class="av" style="background:${U[m.u].c}">${m.u==="Sen"?"SEN":ini(m.u)}</div>`).join("")}</div>
+    <div class="bd"><b>${MEM.length+11} üye</b><small>${MEM.filter(m=>m.p===100).length} kişi kitabı bitirdi</small></div>
+    <span class="ok">${UYE_ACIK?"Gizle ▴":"Gör ▾"}</span></div>`;
+  if(!UYE_ACIK){$("members").innerHTML=ozet}else
+  $("members").innerHTML=ozet+MEM.map(m=>{const u=U[m.u],me=m.u==="Sen";
       if(me&&!PAYLAS)return`<div class="mem me"><div class="av" style="background:${u.c}">SEN</div>
       <div class="bd"><div class="nm">Sen <em>· ilerleme gizli</em></div><div class="pbar"></div></div><div class="pc">🔒</div></div>`;
     return`<div class="mem ${me?"me":""}"><div class="av" style="background:${u.c}">${me?"SEN":ini(m.u)}</div>
       <div class="bd"><div class="nm">${me?"Sen":m.u} <em>· ${m.w}</em></div>
       <div class="pbar"><i style="width:${m.p}%;background:${u.c}"></i></div></div><div class="pc">%${m.p}</div></div>`}).join("")+
-    `<p class="gnote" style="margin-top:8px;font-size:12px;color:var(--muted)">+11 üye daha · en genç 16, en büyük 78 yaşında</p>`;
+    `<p class="gnote" style="margin-top:8px;font-size:12px;color:var(--muted)">+11 üye daha</p>`;
   $("nearTitle").textContent=kullaniciIli()?`📍 ${kullaniciIli()}${ekDe(kullaniciIli())} halkalar`:"📍 Örnek halkalar";
   $("near").innerHTML=yakinHalkalar().map((x,i)=>`<div class="nh"><div class="ic" style="background:${x.bg}">${x.ic}</div>
     <div class="bd"><b>${x.ad}</b><small>${x.yer}<br>${x.not} · ${x.n} üye</small></div>
@@ -957,6 +995,8 @@ function createH(){
   const ad=($("hAd").value.trim()||"Yeni Halka");
   const yer=newH.yer==="Diğer"?(newH.yerD.trim()||"Belirtilmedi"):newH.yer;
   const kitap=newH.kitap==="Diğer"?(newH.kitapD.trim()||"Belirtilmedi"):newH.kitap;
+  // Aynı adla ikinci bir halka kurulmasın
+  if(MYH.includes(ad)){$("hAd").focus();return toast(`"${ad}" adında bir halkan zaten var. Başka bir ad dene.`)}
   newH.ad="";newH.yerD="";newH.kitapD="";
   MYH.push(ad);kaydet();renderHalka();
   const link=`https://edatici25-sanat.github.io/cephane/?halka=${encodeURIComponent(ad)}`;
@@ -964,7 +1004,7 @@ function createH(){
   DAVET=link;
   $("sheet").innerHTML=`<div class="grab"></div>
    <div class="invite"><div style="font-size:30px">🎉</div><b>"${ad}" kuruldu!</b>
-   <div style="font-size:13px;margin-top:4px;color:#2c5a42">Buluşma yeri: ${yer} · İlk kitap: ${kitap}</div>
+   <div class="ibilgi">Buluşma yeri: ${yer} · İlk kitap: ${kitap}</div>
    <div class="lnk">${decodeURI(link).replace("https://","")}</div>
    <a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(mesaj)}" target="_blank">WhatsApp'ta paylaş</a>
    <button class="btn" style="width:100%;margin-top:8px" onclick="davetKopyala()">🔗 Linki kopyala</button></div>`;
