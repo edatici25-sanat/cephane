@@ -1257,7 +1257,7 @@ async function send(){
   if(t.length>500){toast("Yorum en fazla 500 karakter olabilir.");return}
   try{
     await db.collection("yorumlar").add({
-      sid:cur, t,
+      sid:cur, kitap:KITAP, t,
       uid:auth.currentUser.uid,
       ad:`${PROFIL.ad} ${(PROFIL.soyad||"")[0]||""}.`.trim(),
       il:PROFIL.il||"",
