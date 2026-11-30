@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cep(Hane)</title>
+<!-- Uygulama gibi yüklenebilsin (PWA) -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2a2318">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cep(hane)">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Caveat:wght@600&family=Inter:wght@400;500;600;700&family=Courier+Prime&family=Dancing+Script:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -332,7 +339,7 @@ body.koyu .invite .lnk{background:var(--kutu);border-color:#2f4a3a;color:var(--i
 <section id="giris" class="screen">
   <div class="hero" style="padding-top:44px;padding-bottom:26px">
     <div class="brand">Cep<span>(hane)</span></div>
-    <div class="tag" style="max-width:330px"><i>Cebindeki kitaplık, haneni büyüten okuma halkası, bugünün cephanesi: bilgi.</i><br><br>Atatürk'ün okuduğu kitapları, onun altını çizdiği satırlarla birlikte bir okuma halkasıyla oku.</div>
+    <div class="tag" style="max-width:330px"><i>Cebindeki kitaplık, etrafındaki halka.</i><br><br>Atatürk'ün altını çizdiği satırları birlikte okuyoruz.</div>
   </div>
     <div class="sec">
     <h3 id="gTitle">Seni tanıyalım</h3>
@@ -1266,6 +1273,8 @@ gorunumUygula();
 // Kitaplar sayfasındaki 24 cilt: resmî PDF'lere bağlantı (kopya yok, kaynağa yönlendirme)
 $("ciltler").innerHTML=Array.from({length:24},(_,i)=>`<a class="cilt" href="https://www.anitkabir.com.tr/Files/Kitaplar/Ataturkun-Okudugu-Kitaplar-Cilt-${i+1}.pdf" target="_blank" rel="noopener"><b>${i+1}</b><small>CİLT</small></a>`).join("");
 go(PROFIL?"lib":"giris");
+// Telefona uygulama gibi yüklenebilmesi ve internetsiz açılabilmesi için
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 davetKontrol();
 yorumlariDinle();
 // Firebase oturumu: hesabı olan biri giriş yapmış mı?
