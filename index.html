@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Cep(Hane)</title>
+<title>Cep(hane)</title>
 <!-- Uygulama gibi yüklenebilsin (PWA) -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2a2318">
@@ -371,7 +371,7 @@ body.koyu .invite .lnk{background:var(--kutu);border-color:#2f4a3a;color:var(--i
 <section id="lib" class="screen">
   <div class="hero">
         <div class="kick" id="hello"></div>
-    <div class="brand">Cep<span>(Hane)</span></div>
+    <div class="brand">Cep<span>(hane)</span></div>
     <div class="facts">
 
       <div class="fact"><b>24 cilt</b><small>altını çizdiği satırlar ve kenar notları (Anıtkabir Derneği)</small></div>
@@ -400,14 +400,12 @@ body.koyu .invite .lnk{background:var(--kutu);border-color:#2f4a3a;color:var(--i
     <div class="circle" id="halkaCard" onclick="go('halka')" style="cursor:pointer">
       <div class="top">
         <div class="ic">📚</div>
-        <div><b class="anaHalkaAd">Bilecik Okuma Halkası</b><p>18 üye · Cumartesi 14.00 · İl Halk Kütüphanesi</p></div>
+        <div><b class="anaHalkaAd">Bilecik Okuma Halkası</b><p id="halkaBilgi"></p></div>
       </div>
       <div class="avs" id="avs"></div>
-      <div class="prog"><i></i></div>
-      <div class="progl"><span>Bu ayın kitabı: %42 okundu</span><span>Halkaya git ›</span></div>
-    </div>
+      <div class="progl"><span id="halkaGelen"></span><span>Halkaya git ›</span></div>
   </div>
-
+</div>
   <p class="note">Kitap metni ve Atatürk'ün işaretleri gerçektir; Anıtkabir Derneği'nin "Atatürk'ün Okuduğu Kitaplar" (2001) arşivindeki tıpkıbasımdan aktarılmıştır. Okuma halkası, üyeler ve yorumlar demo amaçlı örnektir.</p>
   </div>
   <div id="libGuest">
@@ -450,7 +448,7 @@ body.koyu .invite .lnk{background:var(--kutu);border-color:#2f4a3a;color:var(--i
   <div class="hero" style="padding-bottom:18px">
   <div class="kick" id="hKick">Halkan</div>
     <div class="brand" style="font-size:24px;margin-top:2px" id="hName">Bilecik Okuma Halkası</div>
-    <div class="tag" id="hSub">18 üye · her yaştan okur · Bu ayın kitabı: Meseleler Vasıtasile Yurtdaşlık</div>
+    <div class="tag" id="hSub"></div>
     <div class="mine-h" id="myHalkas"></div>
   </div>
   <div id="halkaGuest" class="sec">
@@ -533,7 +531,7 @@ body.koyu .invite .lnk{background:var(--kutu);border-color:#2f4a3a;color:var(--i
     <div class="r1">
       <button class="back" onclick="go('lib')" aria-label="Geri">‹</button>
   <div class="tt"><b id="okuAd">Meseleler Vasıtasile Yurtdaşlık</b><small class="anaHalkaAd">Bilecik Okuma Halkası</small></div>
-      <div class="live" id="live">6 kişi bu sayfada</div>
+
     </div>
     <div class="layers">
       <button class="ly a on" data-l="ata" onclick="tog(this)"><span class="d" style="background:var(--ata)"></span>Ata'nın</button>
@@ -610,7 +608,7 @@ const M_ATA={"3-0":{m:null,c:143},"10-1":{m:null,c:198}};
 const M_BR=[6,10]; // Atatürk'ün kenar çizgisiyle işaretlediği bölüm (blok 6–10)
 /* İkinci kitap: İlkmektep Müfredat Programı (T.C. Maarif Vekâleti, 1930), Sayfa 3 ve 86 tıpkıbasımı.
    Atatürk'ün altını çizdiği satırlar ATA içinde; günümüz Türkçesi (m) uygulama ekibinin sadeleştirmesi */
-const I_SRC="Atatürk'ün Okuduğu Kitaplar, Anıtkabir Derneği Yay., 2001 · İlkmektep Müfredat Programı (Maarif Vekâleti, 1930), s. 3 ve 86";
+const I_SRC="Atatürk'ün Okuduğu Kitaplar, Anıtkabir Derneği Yay., 2001 · İlkmektep Müfredat Programı (Maarif Vekâleti, 1930),Cilt 9, s. 3 ve 86";
 const I_B=[
  {k:"pg",o:"Sayfa : 3",m:"Sayfa 3"},
  {k:"ttl",o:"MUKADDEME",m:"ÖNSÖZ"},
@@ -786,6 +784,7 @@ async function girisYap(){
     go("lib");
     toast(MOD==="kayit"?`👋 Hoş geldin ${PROFIL.ad}! ${eposta} adresine bir doğrulama e-postası gönderdik.`:`👋 Hoş geldin ${PROFIL.ad}!`);
 
+    halkalariDinle();
     const dv=localStorage.getItem("davet");
     if(dv){localStorage.removeItem("davet");halkayaKatil(dv)}
   }catch(e){
@@ -867,7 +866,7 @@ function yukle(){
   const p = localStorage.getItem("profil");
   if (p) PROFIL = JSON.parse(p);
   const h = localStorage.getItem("halkalar");
-  if (h) MYH = [...new Set(JSON.parse(h))]; // aynı halka iki kez kayıtlıysa teke indir
+  // Halkalar artık Firestore'dan geliyor (halkalariDinle); eski yerel liste kullanılmıyor
   try { GIDIYOR = new Set(JSON.parse(localStorage.getItem("bulusma") || "[]")); } catch(e) { GIDIYOR = new Set(); }
   HBILGI = JSON.parse(localStorage.getItem("halkaBilgi") || "{}");
 }
@@ -968,8 +967,13 @@ function renderLib(){
   const sk=KITAPLAR[SONKITAP];
   $("contAd").textContent=sk.ad; $("contKapak").innerHTML=sk.kapakYazi; $("contKapak").style.background=sk.kapak;
   $("lastLine").textContent="“"+txt(LAST||sk.ilk,SONKITAP)+"”";
-  const names=["Zeynep K.","Ayşe Teyze","Can","Elif Ö.","Hüseyin Amca","Mert A."];
-  $("avs").innerHTML=names.map(n=>`<div class="av" style="background:${U[n].c}">${ini(n)}</div>`).join("")+`<span>+12 üye · her yaştan okur</span>`;
+  // Ana sayfadaki halka kartı: seçili halkanın gerçek üyeleri ve buluşması
+  if(aktifHalka()){
+    const hk=HALKA[aktifHalka()]||{}, uy=Object.values(hk.uyeler||{}), m=bulusma(aktifHalka());
+    $("halkaBilgi").textContent=`${uy.length} üye · ${m.gun} ${m.saat} · ${m.yer}`;
+    $("avs").innerHTML=uy.slice(0,6).map(u=>`<div class="av" style="background:${renk(u.ad)}">${kacis(ini(u.ad))}</div>`).join("");
+    $("halkaGelen").textContent=`${m.gelen} kişi buluşmaya geliyor`;
+  }
   // Kitaplar sayfasındaki yorum sayıları, kitap kitap
   const say=k=>SEED.filter(c=>(c.kitap||"meseleler")===k).length+UZAK.filter(c=>c.kitap===k).length;
   $("ccount").textContent=say("meseleler");
@@ -1002,7 +1006,7 @@ function renderProfil(){
 
 /* ---------- Halka ---------- */
 let UYE_ACIK=false; // üye listesi açık mı
-const MEM=[{u:"Hüseyin Amca",p:100,w:"kitabı bitirdi"},{u:"Ayşe Teyze",p:80,w:"Talimat III'te"},{u:"Zeynep K.",p:60,w:"Talimat II'de"},{u:"Sen",p:45,w:"Talimat I'de"},{u:"Elif Ö.",p:40,w:"Talimat I'de"},{u:"Can",p:20,w:"Sayfa 1'de"},{u:"Mert A.",p:10,w:"yeni başladı"}];
+
 /* İle göre halkalar: kullanıcının seçtiği ildeki halkalar listelenir */
 const SABLON=[
  {ic:"🏡",bg:"#fdeee4",ad:il=>`${il} Huzurevi Sesli Okuma`,yer:il=>`${il} Huzurevi · Perşembe 15.00`,not:"Gençler sesli okur, büyükler anlatır"},
@@ -1034,47 +1038,86 @@ function halkaAyril(i){
    <div class="acts"><button class="btn" onclick="closeSheet()">Vazgeç</button><button class="btn tehlike" onclick="halkaAyrilOnay(${i})">Ayrıl</button></div></div>`;
   $("sheet").classList.add("on");$("shade").classList.add("on");
 }
-function halkaAyrilOnay(i){
+async function halkaAyrilOnay(i){
   const h=MYH[i];
-  MYH.splice(i,1); GIDIYOR.delete(h); delete HBILGI[h];
-  kaydet(); closeSheet(); renderHalka();
-  toast(` "${kacis(h)}" halkasından ayrıldın.`);
+  closeSheet();
+  try{await ayril(h);toast(`👋 "${kacis(h)}" halkasından ayrıldın.`)}
+  catch(e){toast("Ayrılamadın: "+e.message)}
 }
 function ilerleme(){return LAST?Math.round((+blk(LAST)+1)/KITAPLAR[SONKITAP].B.length*100):0}function yakinHalkalar(){
   const il=kullaniciIli();
   const liste=il?SABLON.map(t=>[t,il]):[[SABLON[0],"Ankara"],[SABLON[1],"İstanbul"],[SABLON[2],"İzmir"],[SABLON[3],"Bilecik"]];
   return liste.map(([t,i])=>{const ad=t.ad(i),on=MYH.includes(ad);
-    return{ic:t.ic,bg:t.bg,ad,yer:t.yer(i),not:t.not,n:sayi(ad)+(on?1:0),on}});
+    return{ic:t.ic,bg:t.bg,ad,yer:t.yer(i),not:t.not,n:(ILHALKA[ad]?.uyeIdleri||[]).length,on}});
 }
 let newH={ad:"",yer:"Kütüphane",yerD:"",kitap:"Meseleler Vasıtasile Yurtdaşlık",kitapD:""};
+/* ---------- Gerçek halkalar (Firestore) ----------
+   halkalar/{halka adı}: ad, il, yer, gun, saat, kitap, uyeIdleri:[uid], uyeler:{uid:{ad}}, gelenler:{uid:true} */
+let HALKA={}, ILHALKA={}, halkaDinleyiciler=[];   // benim halkalarım, ilimdeki halkalar
+const hid=ad=>ad.replace(/\//g,"-");             // halka adı belge kimliği olur ("/" kullanılamaz)
+const kisaAd=()=>`${PROFIL.ad} ${(PROFIL.soyad||"")[0]||""}.`.trim();
+const FV=()=>firebase.firestore.FieldValue;
+function halkalariDinle(){
+  halkaDinleyiciler.forEach(kapat=>kapat()); halkaDinleyiciler=[];
+  const u=auth.currentUser; if(!u||misafirMi())return;
+  // Üyesi olduğum halkalar: biri katılınca, ayrılınca ya da buluşmaya gelince herkesin ekranı güncellenir
+  halkaDinleyiciler.push(db.collection("halkalar").where("uyeIdleri","array-contains",u.uid).onSnapshot(snap=>{
+    HALKA={}; snap.docs.forEach(d=>{const v=d.data();HALKA[v.ad]=v});
+    MYH=Object.keys(HALKA); halkaYenile();
+  },e=>console.warn("Halkalar okunamadı:",e)));
+  // İlimdeki halkaların üye sayıları
+  const il=kullaniciIli();
+  if(il)halkaDinleyiciler.push(db.collection("halkalar").where("il","==",il).onSnapshot(snap=>{
+    ILHALKA={}; snap.docs.forEach(d=>{const v=d.data();ILHALKA[v.ad]=v}); halkaYenile();
+  },e=>console.warn("İl halkaları okunamadı:",e)));
+}
+function halkaYenile(){
+  if($("halka").classList.contains("on"))renderHalka();
+  if($("lib").classList.contains("on"))renderLib();
+}
+// Halkaya katıl: halka yoksa (ildeki hazır halkalardan birine ilk kez katılınıyorsa) oluşturulur
+async function katil(ad,bilgi){
+  const u=auth.currentUser; if(!u)return girisGerekli("Halkaya katılmak");
+  const ref=db.collection("halkalar").doc(hid(ad)), d=await ref.get();
+  if(d.exists)await ref.update({uyeIdleri:FV().arrayUnion(u.uid),[`uyeler.${u.uid}`]:{ad:kisaAd()}});
+  else await ref.set({ad,il:kullaniciIli(),...bilgi,uyeIdleri:[u.uid],uyeler:{[u.uid]:{ad:kisaAd()}},gelenler:{}});
+}
+async function ayril(ad){
+  const u=auth.currentUser;
+  await db.collection("halkalar").doc(hid(ad)).update({uyeIdleri:FV().arrayRemove(u.uid),[`uyeler.${u.uid}`]:FV().delete(),[`gelenler.${u.uid}`]:FV().delete()});
+}
 /* ---------- Halkaya göre buluşma ---------- */
 const GUNLER=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 const KISA=["PAZ","PZT","SAL","ÇAR","PER","CUM","CMT"];
 const AYLAR=["OCAK","ŞUBAT","MART","NİSAN","MAYIS","HAZİRAN","TEMMUZ","AĞUSTOS","EYLÜL","EKİM","KASIM","ARALIK"];
 function bulusma(ad){
   let yer="Yer henüz belirlenmedi", gun="Cumartesi", saat="14.00", gundem='"Başkalarına dayanmaklığımız"';
-  // 1) İldeki hazır halkalardan biriyse: "Bilecik Huzurevi · Perşembe 15.00"
-  const hazir=yakinHalkalar().find(x=>x.ad===ad);
-  if(hazir){const [y,gs]=hazir.yer.split(" · ");yer=y;[gun,saat]=gs.split(" ")}
-  // 2) Kendi kurduğun halkaysa: kurarken seçtiğin yer ve kitap
-  else if(HBILGI[ad]){yer=HBILGI[ad].yer;if(HBILGI[ad].kitap!=="Meseleler Vasıtasile Yurtdaşlık")gundem=HBILGI[ad].kitap}
+  // Halkanın Firestore'daki kaydı: yer, gün, saat ve kitap orada
+  const hk=HALKA[ad];
+  if(hk){yer=hk.yer||yer;gun=hk.gun||gun;saat=hk.saat||saat;if(hk.kitap&&hk.kitap!=="Meseleler Vasıtasile Yurtdaşlık")gundem=hk.kitap}
   // O günün bir sonraki tarihi
   const tarih=new Date();
   tarih.setDate(tarih.getDate()+(GUNLER.indexOf(gun)-tarih.getDay()+7)%7);
-  return {yer,gun,saat,gundem,tarih,gelen:4+sayi(ad)%9};
+  return {yer,gun,saat,gundem,tarih,gelen:Object.keys(hk?.gelenler||{}).length};
 }
-function joinMeet(){
-  const h=aktifHalka(), m=bulusma(h);
-  if(GIDIYOR.has(h))GIDIYOR.delete(h); else GIDIYOR.add(h);
-  kaydet();renderHalka();
-  if(GIDIYOR.has(h))toast(`🗓 ${m.gun}, saat ${m.saat}. Görüşmek üzere! Gelenler listesine eklendin.`)}
-function joinNear(i){
+async function joinMeet(){
+  const h=aktifHalka(), m=bulusma(h), u=auth.currentUser, gidiyor=!!HALKA[h]?.gelenler?.[u.uid];
+  try{
+    await db.collection("halkalar").doc(hid(h)).update({[`gelenler.${u.uid}`]:gidiyor?FV().delete():true});
+    if(!gidiyor)toast(`🗓 ${m.gun}, saat ${m.saat}. Görüşmek üzere! Gelenler listesine eklendin.`);
+  }catch(e){toast("Kaydedilemedi: "+e.message)}
+}
+async function joinNear(i){
   if(misafirMi())return girisGerekli("Halkaya katılmak");
   const x=yakinHalkalar()[i];
-  if(!x.on){MYH.push(x.ad);toast(`👥 "${x.ad}" halkasına katıldın. İlk buluşma: ${x.yer.split("· ")[1]}.`)}
-  else MYH=MYH.filter(h=>h!==x.ad);
-  kaydet();
-  renderHalka();
+  try{
+    if(!x.on){
+      const [yer,gs]=x.yer.split(" · "), [gun,saat]=gs.split(" ");
+      await katil(x.ad,{yer,gun,saat,kitap:"Meseleler Vasıtasile Yurtdaşlık"});
+      AKTIF=x.ad; localStorage.setItem("aktifHalka",AKTIF);
+      toast(`👥 "${x.ad}" halkasına katıldın. İlk buluşma: ${gun} ${saat}.`);
+    }else await ayril(x.ad);
+  }catch(e){toast("Bağlantı sorunu: "+e.message)}
 }
 function renderHalka(){
   const g=misafirMi(), yok=!g&&!aktifHalka();
@@ -1083,34 +1126,33 @@ function renderHalka(){
   $("halkaGuest").style.display=g?"block":"none";
   $("hKick").textContent=(g||yok)?"Okuma halkaları":"Halkan";
   $("hName").textContent=(g||yok)?"Halkanı bul":aktifHalka();
-  $("hSub").textContent=yok?"Henüz bir halkan yok. İlindeki halkalara katıl ya da kendi halkanı kur.":g?"Yakınındaki halkalara göz at; giriş yapınca katılabilir ya da kendi halkanı kurabilirsin.":"18 üye · her yaştan okur · Bu ayın kitabı: Meseleler Vasıtasile Yurtdaşlık";
+  $("hSub").textContent=yok?"Henüz bir halkan yok. İlindeki halkalara katıl ya da kendi halkanı kur.":g?"Yakınındaki halkalara göz at; giriş yapınca katılabilir ya da kendi halkanı kurabilirsin.":`${Object.keys(HALKA[aktifHalka()]?.uyeler||{}).length} üye · Bu ayın kitabı: ${HALKA[aktifHalka()]?.kitap||"Meseleler Vasıtasile Yurtdaşlık"}`;
   document.querySelectorAll(".anaHalkaAd").forEach(e=>e.textContent=aktifHalka()||"Bireysel okuma");
   $("myHalkas").innerHTML=g?"":MYH.map((h,i)=>`<button class="${h===aktifHalka()?"on":""}" onclick="halkaSec(${i})">${kacis(h)}${h===aktifHalka()?`<span class="ayril" title="Halkadan ayrıl" onclick="event.stopPropagation();halkaAyril(${i})">×</span>`:""}</button>`).join("");
-    const comers=["Hüseyin Amca","Ayşe Teyze","Zeynep K.","Elif Ö.","Can"];
-  // Seçili halkanın sıradaki buluşması
-  const m=bulusma(aktifHalka()), going=GIDIYOR.has(aktifHalka());
+  // Seçili halkanın sıradaki buluşması ve gerçek üyeleri
+  const hk=HALKA[aktifHalka()]||{}, benim=auth.currentUser?.uid;
+  const uyeler=Object.entries(hk.uyeler||{});                  // [[uid,{ad}],...]
+  const gelenler=uyeler.filter(([id])=>hk.gelenler?.[id]);
+  const m=bulusma(aktifHalka()), going=!!hk.gelenler?.[benim];
   $("mGun").textContent=KISA[m.tarih.getDay()]; $("mNo").textContent=m.tarih.getDate(); $("mAy").textContent=AYLAR[m.tarih.getMonth()];
   $("mBaslik").textContent=`${m.saat} · ${m.yer}`;
   $("mAlt").textContent=`${m.gun} · Gündem: ${m.gundem}`;
-  $("comers").innerHTML=comers.slice(0,Math.min(5,m.gelen)).map(n=>`<div class="av" style="background:${U[n].c}">${ini(n)}</div>`).join("")+(going?`<div class="av" style="background:var(--me)">SEN</div>`:"")+`<span>${m.gelen+(going?1:0)} kişi geliyor</span>`;
-  const b=$("joinBtn");b.classList.toggle("on",going);b.textContent=going?"✓ Geliyorsun":"Katılıyorum";const benim=MEM.find(m=>m.u==="Sen");
-  benim.p=ilerleme(); benim.w=LAST?"kitabı okuyor":"yeni katıldı";
- // Kapalıyken tek satır özet; dokununca tüm liste açılır
+  const av=([id,u])=>id===benim?`<div class="av" style="background:var(--me)">SEN</div>`:`<div class="av" style="background:${renk(u.ad)}">${kacis(ini(u.ad))}</div>`;
+  $("comers").innerHTML=gelenler.slice(0,6).map(av).join("")+`<span>${gelenler.length?gelenler.length+" kişi geliyor":"Henüz katılan yok. İlk sen ol!"}</span>`;
+  const b=$("joinBtn");b.classList.toggle("on",going);b.textContent=going?"✓ Geliyorsun":"Katılıyorum";
+  // Üyeler: kapalıyken tek satır özet; dokununca tüm liste açılır
   const ozet=`<div class="uozet" onclick="UYE_ACIK=!UYE_ACIK;renderHalka()">
-    <div class="yigin">${MEM.slice(0,5).map(m=>`<div class="av" style="background:${U[m.u].c}">${m.u==="Sen"?"SEN":ini(m.u)}</div>`).join("")}</div>
-    <div class="bd"><b>${MEM.length+11} üye</b><small>${MEM.filter(m=>m.p===100).length} kişi kitabı bitirdi</small></div>
+    <div class="yigin">${uyeler.slice(0,5).map(av).join("")}</div>
+    <div class="bd"><b>${uyeler.length} üye</b><small>${gelenler.length} kişi buluşmaya geliyor</small></div>
     <span class="ok">${UYE_ACIK?"Gizle ▴":"Gör ▾"}</span></div>`;
-  if(!UYE_ACIK){$("members").innerHTML=ozet}else
-  $("members").innerHTML=ozet+MEM.map(m=>{const u=U[m.u],me=m.u==="Sen";
-      if(me&&!PAYLAS)return`<div class="mem me"><div class="av" style="background:${u.c}">SEN</div>
-      <div class="bd"><div class="nm">Sen <em>· ilerleme gizli</em></div><div class="pbar"></div></div><div class="pc">🔒</div></div>`;
-    return`<div class="mem ${me?"me":""}"><div class="av" style="background:${u.c}">${me?"SEN":ini(m.u)}</div>
-      <div class="bd"><div class="nm">${me?"Sen":m.u} <em>· ${m.w}</em></div>
-      <div class="pbar"><i style="width:${m.p}%;background:${u.c}"></i></div></div><div class="pc">%${m.p}</div></div>`}).join("")+
-    `<p class="gnote" style="margin-top:8px;font-size:12px;color:var(--muted)">+11 üye daha</p>`;
-  $("nearTitle").textContent=kullaniciIli()?`📍 ${kullaniciIli()}${ekDe(kullaniciIli())} halkalar`:"📍 Örnek halkalar";
+  $("members").innerHTML=ozet+(!UYE_ACIK?"":uyeler.map(([id,u])=>{
+    const me=id===benim, pc=ilerleme();
+    return`<div class="mem ${me?"me":""}">${av([id,u])}
+      <div class="bd"><div class="nm">${me?"Sen":kacis(u.ad)} <em>· ${hk.gelenler?.[id]?"buluşmaya geliyor":"üye"}</em></div>
+      ${me&&PAYLAS?`<div class="pbar"><i style="width:${pc}%;background:var(--me)"></i></div>`:""}</div>
+      <div class="pc">${me?(PAYLAS?"%"+pc:"🔒"):""}</div></div>`}).join(""));$("nearTitle").textContent=kullaniciIli()?`📍 ${kullaniciIli()}${ekDe(kullaniciIli())} halkalar`:"📍 Örnek halkalar";
   $("near").innerHTML=yakinHalkalar().map((x,i)=>`<div class="nh"><div class="ic" style="background:${x.bg}">${x.ic}</div>
-    <div class="bd"><b>${x.ad}</b><small>${x.yer}<br>${x.not} · ${x.n} üye</small></div>
+    <div class="bd"><b>${x.ad}</b><small>${x.yer}<br>${x.not} · ${x.n?x.n+" üye":"henüz üye yok"}</small></div>
     <button class="${x.on?"on":""}" onclick="joinNear(${i})">${x.on?"✓ Üyesin":"Katıl"}</button></div>`).join("");
 }
 function openCreate(){
@@ -1129,43 +1171,54 @@ function openCreate(){
    <div class="acts" style="margin-top:18px"><button class="btn pri" onclick="createH()">Halkayı kur</button></div>`;
   $("sheet").classList.add("on");$("shade").classList.add("on");
 }
-function createH(){
-  const ad=($("hAd").value.trim()||"Yeni Halka");
+async function createH(){
+  const ad=($("hAd").value.trim()||"Yeni Halka").slice(0,60);
   const yer=newH.yer==="Diğer"?(newH.yerD.trim()||"Belirtilmedi"):newH.yer;
   const kitap=newH.kitap==="Diğer"?(newH.kitapD.trim()||"Belirtilmedi"):newH.kitap;
   // Aynı adla ikinci bir halka kurulmasın
-  if(MYH.includes(ad)){$("hAd").focus();return toast(`"${ad}" adında bir halkan zaten var. Başka bir ad dene.`)}
+  if(MYH.includes(ad)){$("hAd").focus();return toast(`"${kacis(ad)}" adında bir halkan zaten var. Başka bir ad dene.`)}
+  try{
+    const ref=db.collection("halkalar").doc(hid(ad));
+    if((await ref.get()).exists){$("hAd").focus();return toast(`"${kacis(ad)}" adında bir halka zaten var. Başka bir ad dene.`)}
+    const u=auth.currentUser;
+    await ref.set({ad,il:kullaniciIli(),yer,gun:"Cumartesi",saat:"14.00",kitap,kurucu:u.uid,
+      uyeIdleri:[u.uid],uyeler:{[u.uid]:{ad:kisaAd()}},gelenler:{}});
+  }catch(e){return toast("Halka kurulamadı: "+e.message)}
   newH.ad="";newH.yerD="";newH.kitapD="";
-  MYH.push(ad);HBILGI[ad]={yer,kitap};kaydet();renderHalka();
+  AKTIF=ad; localStorage.setItem("aktifHalka",ad);
   const link=`https://edatici25-sanat.github.io/cephane/?halka=${encodeURIComponent(ad)}`;
   const mesaj=`📚 "${ad}" okuma halkasına seni de bekliyorum! Atatürk'ün okuduğu kitapları, onun altını çizdiği satırlarla birlikte okuyoruz. Katılmak için: ${link}`;
   DAVET=link;
   $("sheet").innerHTML=`<div class="grab"></div>
-   <div class="invite"><div style="font-size:30px">🎉</div><b>"${ad}" kuruldu!</b>
-   <div class="ibilgi">Buluşma yeri: ${yer} · İlk kitap: ${kitap}</div>
+   <div class="invite"><div style="font-size:30px">🎉</div><b>"${kacis(ad)}" kuruldu!</b>
+   <div class="ibilgi">Buluşma yeri: ${kacis(yer)} · İlk kitap: ${kacis(kitap)}</div>
    <div class="lnk">${decodeURI(link).replace("https://","")}</div>
    <a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(mesaj)}" target="_blank">WhatsApp'ta paylaş</a>
    <button class="btn" style="width:100%;margin-top:8px" onclick="davetKopyala()">🔗 Linki kopyala</button></div>`;
-  toast(`👥 "${ad}" halkasını kurdun. Şimdi davet et!`);
+  toast(`👥 "${kacis(ad)}" halkasını kurdun. Şimdi davet et!`);
 }
 /* ---------- Davet linki ---------- */
 let DAVET="";
 function davetKopyala(){
   navigator.clipboard.writeText(DAVET).then(()=>toast("🔗 Davet linki kopyalandı."),()=>toast(DAVET));
 }
-function halkayaKatil(h){
-  if(!MYH.includes(h)){MYH.push(h);kaydet()}
-  toast(`👥 "${h}" halkasına katıldın!`);
+async function halkayaKatil(h){
+  try{
+    const d=await db.collection("halkalar").doc(hid(h)).get();
+    if(!d.exists)return toast(`"${kacis(h)}" adında bir halka bulunamadı.`);
+    await katil(h);
+    AKTIF=h; localStorage.setItem("aktifHalka",h);
+    toast(`👥 "${kacis(h)}" halkasına katıldın!`);
+  }catch(e){toast("Halkaya katılınamadı: "+e.message)}
 }
 // Sayfa ?halka=... ile açıldıysa: giriş yapmışsa katıl, yapmamışsa daveti sakla
+// Sayfa ?halka=... ile açıldıysa daveti sakla; oturum açılınca (onAuthStateChanged) katılınır
 function davetKontrol(){
   const h=new URLSearchParams(location.search).get("halka");
   if(!h)return;
   history.replaceState(null,"",location.pathname);   // adres çubuğunu temizle
-  if(!PROFIL||PROFIL.misafir){
-    localStorage.setItem("davet",h);
-    toast(`📩 "${h}" halkasına davet edildin! Katılmak için hesap oluştur ya da giriş yap.`);
-  }else halkayaKatil(h);
+  localStorage.setItem("davet",h);
+  if(!PROFIL||PROFIL.misafir)toast(`📩 "${kacis(h)}" halkasına davet edildin! Katılmak için hesap oluştur ya da giriş yap.`);
 }
 
 /* ---------- Sayfa ---------- */
@@ -1181,7 +1234,7 @@ function render(){
       if(bk.nosel){h+=se[LANG]+" ";return}
       if(L.com){const hv=heat(likesOf(sid));if(hv)cls.push("h"+hv)}
       if(L.ata&&a)cls.push("ata");
-      if(L.me&&MYUL.has(sid))cls.push("ul");
+      if(L.me&&MYUL.has(kid(sid)))cls.push("ul");
       const mine=L.me&&C.some(c=>c.sid===sid&&c.mine);
       h+=`<span class="${cls.join(" ")}" onclick="openSheet('${sid}')">${se[LANG]}</span>`;
       if(L.ata&&a&&a.m)h+=`<span class="mk" onclick="openSheet('${sid}')">(${a.m})</span>`;
@@ -1219,10 +1272,10 @@ function closeSheet(){$("sheet").classList.remove("on");$("shade").classList.rem
 function drawSheet(){
   const sid=cur,a=ATA[sid],tx=txt(sid);
   const list=C.filter(c=>c.sid===sid).sort((x,y)=>(y.mine-x.mine)||(y.l-x.l));
-  const ul=MYUL.has(sid);
+  const ul=MYUL.has(kid(sid));
   let h=`<div class="grab"></div><div class="quote">“${tx}”</div>`;
   if(!a&&inBR(sid))h+=`<div class="atabox"><div class="m">┃</div><div><b>Atatürk bu bölümün kenarına çizgi çekmiş</b><small>"Mesele (1)" alıştırmasının tamamını kenardan işaretlemiş.<br>Kaynak: ${SRC}</small></div></div>`;
-  if(a)h+=`<div class="atabox"><div class="m">✒</div><div><b>Atatürk bu satırın altını çizmiş</b><small>Kaynak: ${SRC}<br>Halkada bu satırı ${a.c+(ul?1:0)} kişi de çizdi</small></div></div>`;
+  if(a)h+=`<div class="atabox"><div class="m">✒</div><div><b>Atatürk bu satırın altını çizmiş</b><small>Kaynak: ${SRC}</small></div></div>`;
   h+=`<div class="acts"><button class="btn ${ul?"on":""}" onclick="toggleUL()">${ul?"✓ Altını çizdin":"✏️ Altını çiz"}</button></div>`;
   h+=`<div class="sh">Yorumlar · ${list.length}</div>`;
   h+=list.length?list.map(c=>{const u=kisi(c);
@@ -1243,8 +1296,8 @@ function drawSheet(){
 }
 function like(id){BEGEN.has(id)?BEGEN.delete(id):BEGEN.add(id);kaydet();yorumlariBirlestir();drawSheet();render()}
 function toggleUL(){
-  if(MYUL.has(cur))MYUL.delete(cur);else{MYUL.add(cur);
-    if(ATA[cur])toast(`<span class="m">✒</span><div><b>Atatürk de bu satırın altını çizmiş!</b><br>Onunla aynı satırdasın. Sen ve ${ATA[cur].c} kişi daha.</div>`,"ata");
+  if(MYUL.has(kid(cur)))MYUL.delete(kid(cur));else{MYUL.add(kid(cur));
+    if(ATA[cur])toast(`<span class="m">✒</span><div><b>Atatürk de bu satırın altını çizmiş!</b><br>Onunla aynı satırdasın.</div>`,"ata");
     else toast("✏️ Altını çizdin. Mavi çizgiyle sadece sana görünür.");
   }
   kaydet();
@@ -1270,7 +1323,7 @@ async function send(){
 let tt;function toast(h,k){const t=$("toast");t.className="";t.innerHTML=h;if(k)t.classList.add(k);requestAnimationFrame(()=>t.classList.add("on"));clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),3200)}
 
 /* canlı okuyucu sayısı */
-setInterval(()=>{$("live").textContent=(5+Math.floor(Math.random()*4))+" kişi bu sayfada"},4000);
+
 gorunumUygula();
 // Kitaplar sayfasındaki 24 cilt: resmî PDF'lere bağlantı (kopya yok, kaynağa yönlendirme)
 $("ciltler").innerHTML=Array.from({length:24},(_,i)=>`<a class="cilt" href="https://www.anitkabir.com.tr/Files/Kitaplar/Ataturkun-Okudugu-Kitaplar-Cilt-${i+1}.pdf" target="_blank" rel="noopener"><b>${i+1}</b><small>CİLT</small></a>`).join("");
@@ -1287,6 +1340,9 @@ auth.onAuthStateChanged(async user=>{
       const d=await db.collection("kullanicilar").doc(user.uid).get();
       if(d.exists){PROFIL=d.data();localStorage.setItem("profil",JSON.stringify(PROFIL));go("lib")}
     }
+    halkalariDinle();                                   // halkalarım ve ilimdeki halkalar
+    const dv=localStorage.getItem("davet");             // davet linkiyle gelindiyse katıl
+    if(dv&&PROFIL&&!PROFIL.misafir){localStorage.removeItem("davet");halkayaKatil(dv)}
   }else if(PROFIL&&!PROFIL.misafir){
     // eski (hesapsız) kayıt varsa: hesap oluşturması ya da giriş yapması istenir
     PROFIL=null; localStorage.removeItem("profil"); MOD="kayit"; go("giris");
