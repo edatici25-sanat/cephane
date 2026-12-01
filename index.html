@@ -337,6 +337,8 @@ body.koyu .invite .lnk{background:var(--kutu);border-color:#2f4a3a;color:var(--i
 .demo{cursor:pointer;margin-top:8px;padding:6px 10px}
 .demoUzun{display:none}
 .demo.acik .demoUzun{display:inline}
+.gbtn{display:block;width:100%;margin-top:10px;padding:13px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:#333;font-size:15px;font-weight:600;cursor:pointer}
+.gbtn b{color:#4285F4;margin-right:6px}
 </style>
 </head>
 <body>
@@ -366,6 +368,7 @@ body.koyu .invite .lnk{background:var(--kutu);border-color:#2f4a3a;color:var(--i
     <button class="skip" id="gForgot" onclick="sifremiUnuttum()" style="text-align:right;padding:6px 0">Şifremi unuttum</button>
     <div class="gerr" id="gErr"></div>
     <button class="bigbtn" style="margin-top:18px" onclick="girisYap()" id="gBtn">Hesap oluştur</button>
+        <button class="gbtn" id="gGoogle" onclick="googleIle()"><b>G</b> Google ile devam et</button>
     <button class="skip" id="gCancel" onclick="go('profil')">Vazgeç</button>
     <button class="skip" id="gToggle" onclick="modDegistir()">Zaten hesabın var mı? Giriş yap</button>
     <button class="skip" id="gSkip" onclick="misafir()">Şimdilik misafir olarak göz at</button>
@@ -705,6 +708,7 @@ function renderGiris(){
   $("gToggle").textContent=MOD==="giris"?"Hesabın yok mu? Hesap oluştur":"Zaten hesabın var mı? Giriş yap";
   $("gToggle").style.display=MOD==="duzenle"?"none":"block";
   $("gSkip").style.display=MOD==="duzenle"?"none":"block";
+    $("gGoogle").style.display=MOD==="duzenle"?"none":"block";
     $("gErr").textContent="";
   const duz=MOD==="duzenle";
   $("gHesapBilgi").style.display=duz?"block":"none";
@@ -762,7 +766,10 @@ async function girisYap(){
       btn.disabled=true; btn.textContent="Kaydediliyor…";
       await db.collection("kullanicilar").doc(auth.currentUser.uid).set(p);
       PROFIL=p; localStorage.setItem("profil",JSON.stringify(PROFIL));
-      go("profil"); toast("✓ Profilin güncellendi.");
+      halkalariDinle();
+      const dv=localStorage.getItem("davet");
+      if(dv){localStorage.removeItem("davet");halkayaKatil(dv)}
+      go("profil"); toast("✓ Profilin kaydedildi.");
       return;
     }
     if(!eposta||!sifre){$("gErr").textContent="Lütfen e-posta ve şifreni yaz.";return}
@@ -791,6 +798,30 @@ async function girisYap(){
     $("gErr").textContent=hataMesaji(e);
   }finally{
     btn.disabled=false; if(btn.textContent.endsWith("…"))btn.textContent=eski;
+  }
+}
+// Google ile giriş: hesap yoksa ad/soyad Google'dan gelir, il seçilip kaydedilir
+async function googleIle(){
+  $("gErr").textContent="";
+  try{
+    const k=await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    const d=await db.collection("kullanicilar").doc(k.user.uid).get();
+    if(d.exists){
+      PROFIL=d.data(); localStorage.setItem("profil",JSON.stringify(PROFIL));
+      go("lib"); toast(`👋 Hoş geldin ${PROFIL.ad}!`);
+      halkalariDinle();
+      const dv=localStorage.getItem("davet");
+      if(dv){localStorage.removeItem("davet");halkayaKatil(dv)}
+    }else{
+      const [ad,...soyad]=(k.user.displayName||"").split(" ");
+      PROFIL={ad:ad||"",soyad:soyad.join(" "),il:"",meslek:""};
+      MOD="duzenle"; go("giris"); renderGiris();
+      $("gTitle").textContent="Son bir adım";
+      $("gCancel").style.display="none"; $("gForgot").style.display="none";
+      $("gErr").textContent="İlini seç ve Kaydet'e bas.";
+    }
+  }catch(e){
+    if(e.code!=="auth/popup-closed-by-user")$("gErr").textContent=hataMesaji(e);
   }
 }
 async function cikisYap(){
