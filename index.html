@@ -333,6 +333,10 @@ body.koyu .invite .lnk{background:var(--kutu);border-color:#2f4a3a;color:var(--i
 .hero{min-height:210px;display:flex;flex-direction:column;justify-content:flex-end}
 /* iPhone, 16px'ten küçük kutulara dokununca ekranı yakınlaştırıyor; bunu önlemek için */
 .fi,textarea,select.fi{font-size:16px}
+/* Okuma ekranı: kaynak notu tek satır; dokununca açılır */
+.demo{cursor:pointer;margin-top:8px;padding:6px 10px}
+.demoUzun{display:none}
+.demo.acik .demoUzun{display:inline}
 </style>
 </head>
 <body>
@@ -405,8 +409,8 @@ body.koyu .invite .lnk{background:var(--kutu);border-color:#2f4a3a;color:var(--i
       <div class="avs" id="avs"></div>
       <div class="progl"><span id="halkaGelen"></span><span>Halkaya git ›</span></div>
   </div>
-</div>Örnek yorumlar demo amaçlıdır; halkalar ve senin yorumların gerçektir.
-  <p class="note">Kitap metni ve Atatürk'ün işaretleri gerçektir; Anıtkabir Derneği'nin "Atatürk'ün Okuduğu Kitaplar" (2001) arşivindeki tıpkıbasımdan aktarılmıştır. </p>
+
+  <p class="note">Kitap metni ve Atatürk'ün işaretleri gerçektir; Anıtkabir Derneği'nin "Atatürk'ün Okuduğu Kitaplar" (2001) arşivindeki tıpkıbasımdan aktarılmıştır. Örnek yorumlar demo amaçlıdır; halkalar ve senin yorumların gerçektir.</p>
   </div>
   <div id="libGuest">
     <div class="gq" style="display:block;padding-bottom:24px"><b>Okunan her kitap bir zihni, paylaşılan her satır ise koca bir toplumu aydınlatır.</b></div>
@@ -540,13 +544,9 @@ body.koyu .invite .lnk{background:var(--kutu);border-color:#2f4a3a;color:var(--i
     </div>
     <div class="lang"><button class="lg on" onclick="setLang('o',this)">Orijinal metin</button><button class="lg" onclick="setLang('m',this)">Günümüz Türkçesi</button></div>
   </div>
-  <div class="demo">📜 <b>Gerçek sayfa.</b> Metin ve Atatürk'ün altını çizdiği satırlar arşivden aktarıldı. Kaynak: <span id="src"></span>. Örnek yorumlar demo amaçlıdır.</div>
-  <div class="legend">
-    <span><i style="border-bottom:2px solid var(--ata);height:8px;border-radius:0"></i>Atatürk'ün çizdiği</span>
-    <span><i style="background:rgba(255,176,0,.62)"></i>Çok beğenilen</span>
-    <span><i style="box-shadow:inset 0 -3px 0 rgba(31,95,191,.55)"></i>Senin çizdiğin</span>
-  </div>
-  
+  <div class="demo" onclick="this.classList.toggle('acik')">📜 <b>Gerçek sayfa</b> · Anıtkabir Derneği arşivi <u>kaynak ›</u>
+    <span class="demoUzun"><br>Metin ve Atatürk'ün altını çizdiği satırlar arşivden aktarıldı. Kaynak: <span id="src"></span>. Örnek yorumlar demo amaçlıdır.</span></div>
+
   <div class="page" id="page"></div>
   <div class="top3" id="top3"></div>
   <p class="hint">Bir cümleye dokun: Ata'nın notunu gör, altını çiz, yorum yaz.</p>
@@ -711,7 +711,7 @@ function renderGiris(){
   if(duz&&auth.currentUser)$("gMailRO").value=auth.currentUser.email;
   $("gCancel").style.display=duz?"block":"none";
   $("gForgot").style.display=(MOD==="giris"||duz)?"block":"none";
-  $("gForgot").textContent=duz?"🔑 Şifremi değiştir":"Şifremi unuttum";
+  $("gForgot").textContent=duz?" Şifremi değiştir":"Şifremi unuttum";
 }
 async function sifremiUnuttum(){
   const eposta=(MOD==="duzenle"&&auth.currentUser)?auth.currentUser.email:$("gEposta").value.trim();
